@@ -23,9 +23,9 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', images: [shareImage] },
   verification: {
     google: process.env.GOOGLE_SITE_VERIFICATION,
-    other: process.env.BING_SITE_VERIFICATION
-      ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION }
-      : {},
+    other: {
+      'msvalidate.01': process.env.BING_SITE_VERIFICATION || '1BFACC864098E10F31A1D970FAF02512',
+    },
   },
 }
 
