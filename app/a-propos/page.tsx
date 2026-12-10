@@ -1,0 +1,29 @@
+import Page from '@/components/ui/Page'
+import Photo from '@/components/ui/Photo'
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata = pageMetadata(
+  'Notre histoire',
+  'L’identité de ZAYANE, marque de maroquinerie marocaine.',
+  '/a-propos',
+)
+
+export default function About() {
+  return (
+    <Page title="Notre histoire">
+      <Photo
+        file="notre-histoire.webp"
+        alt="Patio marocain à arcades avec fontaine et zellige"
+        ratio="aspect-[2/1]"
+      />
+      <p>
+        ZAYANE est une marque de maroquinerie destinée au marché marocain, avec trois modèles de
+        sacs de voyage : Heritage, Black Edition et Travel Sport.
+      </p>
+      <p>
+        Notre ambition : associer une esthétique intemporelle, inspirée des motifs géométriques
+        marocains, à des usages pratiques.
+      </p>
+    </Page>
+  )
+}

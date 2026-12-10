@@ -1,0 +1,24 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+model Order {
+ id String @id @default(cuid())
+ name String
+ phone String
+ city String
+ address String
+ items Json
+ total Int
+ status String @default("PENDING_CONFIRMATION")
+ createdAt DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+ id String @id @default(cuid())
+ email String @unique
+ consentAt DateTime @default(now())
+}
