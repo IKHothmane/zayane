@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const p = products.find((p) => p.slug === slug)
   return p
-    ? pageMetadata(`${p.name} – Sac de voyage`, p.description, `/collection/${slug}`)
+    ? pageMetadata(p.name, p.description, `/collection/${slug}`)
     : { title: 'Produit introuvable', robots: { index: false } }
 }
 
@@ -34,7 +34,7 @@ export default async function Page({ params }: Props) {
         data={{
           '@context': 'https://schema.org',
           '@type': 'Product',
-          name: `ZAYANE ${p.name}`,
+          name: p.name,
           description: p.description,
           brand: { '@type': 'Brand', name: 'ZAYANE' },
           color: p.color,
@@ -65,7 +65,7 @@ export default async function Page({ params }: Props) {
           fit="contain"
 
           file={`${slug}.webp`}
-          alt={`Sac de voyage ZAYANE ${p.name}`}
+          alt={p.name}
           sizes="(min-width: 768px) 50vw, 100vw"
         />
         <div>

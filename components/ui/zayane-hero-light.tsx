@@ -55,6 +55,7 @@ export default function ZayaneHeroLight({
       gl.getUniformLocation(program, n),
     )
     let frame = 0
+    let delay = 0
     const draw = (now: number) => {
       const w = el.clientWidth
       const h = el.clientHeight
@@ -69,8 +70,10 @@ export default function ZayaneHeroLight({
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       frame = requestAnimationFrame(draw)
     }
-    frame = requestAnimationFrame(draw)
+    // Démarre après le chargement de la page pour ne pas concurrencer l'affichage.
+    delay = window.setTimeout(() => (frame = requestAnimationFrame(draw)), 2500)
     return () => {
+      clearTimeout(delay)
       cancelAnimationFrame(frame)
       shaders.forEach((s) => gl.deleteShader(s))
       gl.deleteProgram(program)
@@ -81,7 +84,7 @@ export default function ZayaneHeroLight({
     <canvas
       ref={canvas}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full mix-blend-screen"
+      className="pointer-events-none absolute inset-0 h-full w-full [mask-image:radial-gradient(closest-side,#000_35%,transparent)] mix-blend-screen"
     />
   )
 }

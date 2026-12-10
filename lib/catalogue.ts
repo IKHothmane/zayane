@@ -3,6 +3,8 @@ export { site } from './seo'
 export type Product = {
   slug: string
   name: string
+  /** Libellé court pour les onglets du hero */
+  short: string
   price: number
   description: string
   color: string
@@ -12,7 +14,8 @@ export type Product = {
 export const products: Product[] = [
   {
     slug: 'heritage',
-    name: 'Moroccan Heritage',
+    name: 'Sac de voyage ZAYANE en cuir cognac',
+    short: 'Cuir cognac',
     price: 999,
     color: 'Cognac',
     usage: 'Week-end et caractère',
@@ -20,7 +23,8 @@ export const products: Product[] = [
   },
   {
     slug: 'black-edition',
-    name: 'Black Edition',
+    name: 'Sac de voyage en cuir noir texturé',
+    short: 'Cuir noir',
     price: 899,
     color: 'Noir',
     usage: "Voyage d'affaires",
@@ -28,7 +32,8 @@ export const products: Product[] = [
   },
   {
     slug: 'travel-sport',
-    name: 'Travel Sport',
+    name: 'Sac de voyage ZAYANE en cuir',
+    short: 'Travel Sport',
     price: 1099,
     color: 'Marron foncé',
     usage: 'Chaussures séparées des vêtements',

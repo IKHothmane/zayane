@@ -1,9 +1,6 @@
-import { existsSync } from 'node:fs'
-import path from 'node:path'
+const files = new Set((process.env.HOME_IMAGES ?? '').split(','))
 
-/** Chemin public si le fichier a été déposé dans public/images/home, sinon null. */
+/** Chemin public si le fichier était présent dans public/images/home au build, sinon null. */
 export function image(file: string): string | null {
-  return existsSync(path.join(process.cwd(), 'public', 'images', 'home', file))
-    ? `/images/home/${file}`
-    : null
+  return files.has(file) ? `/images/home/${file}` : null
 }

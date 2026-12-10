@@ -7,17 +7,30 @@ import { site } from '@/lib/seo'
 import ZayaneProductSelector, { type HeroProduct } from './zayane-product-selector'
 
 // Le premier fichier présent dans public/images/home est utilisé.
-const visuals: Record<string, { files: string[]; features: string[] }> = {
+// `cutout` : sac détouré (fond transparent) ; `wide` : photo paysage ; `square` : photo carrée.
+type Source = { file: string; shape: 'wide' | 'square' | 'cutout'; position?: string }
+
+const visuals: Record<string, { sources: Source[]; features: string[] }> = {
   heritage: {
-    files: ['hero-heritage.webp', 'hero-mobile.webp', 'heritage.webp'],
+    sources: [
+      { file: 'hero-heritage.webp', shape: 'cutout' },
+      { file: 'hero-desktop.webp', shape: 'wide', position: '78% center' },
+      { file: 'heritage.webp', shape: 'wide' },
+    ],
     features: ['Coloris cognac', 'Motifs géométriques marocains'],
   },
   'black-edition': {
-    files: ['hero-black.webp', 'black-edition.webp'],
+    sources: [
+      { file: 'hero-black.webp', shape: 'cutout' },
+      { file: 'black-edition.webp', shape: 'square' },
+    ],
     features: ['Coloris noir', 'Pour le voyage d’affaires'],
   },
   'travel-sport': {
-    files: ['hero-sport.webp', 'travel-sport.webp'],
+    sources: [
+      { file: 'hero-sport.webp', shape: 'cutout' },
+      { file: 'travel-sport.webp', shape: 'square' },
+    ],
     features: ['Coloris marron foncé', 'Compartiment chaussures séparé'],
   },
 }
@@ -25,17 +38,22 @@ const visuals: Record<string, { files: string[]; features: string[] }> = {
 export default function ZayaneHero() {
   const items: HeroProduct[] = products.map((p) => {
     const visual = visuals[p.slug]
+    const source = visual.sources.find((s) => image(s.file))
     return {
       slug: p.slug,
       name: p.name,
+      short: p.short,
       price: p.price,
       description: p.description,
       features: visual.features,
-      image: visual.files.map(image).find(Boolean) ?? null,
-      alt: `Sac de voyage ZAYANE ${p.name}, coloris ${p.color.toLowerCase()}`,
+      image: source ? image(source.file) : null,
+      shape: source?.shape ?? 'square',
+      position: source?.position,
+      alt: `${p.name}, coloris ${p.color.toLowerCase()}`,
     }
   })
-  const texture = image('leather-texture.webp') ?? image('texture-cuir.webp')
+  // Décor : une photo SANS texte ni interface. À défaut, le patio de la section « histoire », flouté.
+  const atmosphere = image('hero-atmosphere.webp') ?? image('notre-histoire.webp')
 
   return (
     <section
@@ -51,7 +69,7 @@ export default function ZayaneHero() {
             position: i + 1,
             item: {
               '@type': 'Product',
-              name: `ZAYANE ${p.name}`,
+              name: p.name,
               description: p.description,
               color: p.color,
               sku: p.slug,
@@ -68,16 +86,12 @@ export default function ZayaneHero() {
           })),
         }}
       />
-      {texture && (
-        <Image
-          src={texture}
-          alt=""
-          fill
-          sizes="100vw"
-          className="hidden object-cover opacity-[0.07] lg:block"
-        />
+      {atmosphere && (
+        <div aria-hidden="true" className="hero-atmosphere absolute inset-0 hidden lg:block">
+          <Image src={atmosphere} alt="" fill sizes="100vw" className="object-cover" />
+        </div>
       )}
-      <div className="wrap relative grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div className="wrap relative grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
         <div className="text-center lg:text-left">
           <Image
             src="/logo.png"

@@ -18,7 +18,7 @@ export default function About() {
       />
       <p>
         ZAYANE est une marque de maroquinerie destinée au marché marocain, avec trois modèles de
-        sacs de voyage : Moroccan Heritage, Black Edition et Travel Sport.
+        sacs de voyage : en cuir cognac, en cuir noir texturé et Travel Sport.
       </p>
       <p>
         Notre ambition : associer une esthétique intemporelle, inspirée des motifs géométriques

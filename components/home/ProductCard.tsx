@@ -18,7 +18,7 @@ export default function ProductCard({ product }: { product: Product }) {
             ratio="aspect-[4/3]"
             fit="contain"
             file={`${product.slug}.webp`}
-            alt={`Sac de voyage ZAYANE ${product.name}, coloris ${product.color.toLowerCase()}`}
+            alt={`${product.name}, coloris ${product.color.toLowerCase()}`}
             sizes={sizes}
           />
           {hover && (
