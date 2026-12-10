@@ -1,8 +1,9 @@
 'use client'
-import { useRef, useSyncExternalStore } from 'react'
-import { useInView, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
-const QUERY = '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
+// Ordinateur avec souris et sans demande de réduction des animations
+const QUERY =
+  '(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 
 function subscribe(callback: () => void) {
   const media = window.matchMedia(QUERY)
@@ -10,17 +11,33 @@ function subscribe(callback: () => void) {
   return () => media.removeEventListener('change', callback)
 }
 
-/** Réunit visibilité, préférences d'animation, capacité de l'appareil et parallaxe au défilement. */
+/** Capacité de l'appareil, visibilité du hero et parallaxe au défilement. Rien ne tourne sur mobile. */
 export function useHeroAnimation() {
   const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref)
-  const reduced = useReducedMotion() ?? false
-  const desktop = useSyncExternalStore(
+  const [inView, setInView] = useState(false)
+  const rich = useSyncExternalStore(
     subscribe,
     () => window.matchMedia(QUERY).matches,
     () => false,
   )
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const parallax = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 40])
-  return { ref, inView, reduced, rich: desktop && !reduced, parallax }
+
+  useEffect(() => {
+    const element = ref.current
+    if (!rich || !element) return
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting))
+    observer.observe(element)
+    const onScroll = () =>
+      element.style.setProperty(
+        '--scroll',
+        String(Math.min(1, window.scrollY / window.innerHeight)),
+      )
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      element.style.removeProperty('--scroll')
+    }
+  }, [rich])
+
+  return { ref, rich, inView }
 }

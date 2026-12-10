@@ -1,6 +1,5 @@
 'use client'
-import { useEffect, useRef } from 'react'
-import type { MotionValue } from 'motion/react'
+import { useEffect, useRef, type RefObject } from 'react'
 
 const vertex = `#version 300 es
 void main() {
@@ -25,11 +24,9 @@ void main() {
 }`
 
 export default function ZayaneHeroLight({
-  x,
-  y,
+  pointer,
 }: {
-  x: MotionValue<number>
-  y: MotionValue<number>
+  pointer: RefObject<{ x: number; y: number }>
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
 
@@ -54,7 +51,7 @@ export default function ZayaneHeroLight({
     gl.linkProgram(program)
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return
     gl.useProgram(program)
-    const [size, pointer, time] = ['size', 'pointer', 'time'].map((n) =>
+    const [size, position, time] = ['size', 'pointer', 'time'].map((n) =>
       gl.getUniformLocation(program, n),
     )
     let frame = 0
@@ -67,7 +64,7 @@ export default function ZayaneHeroLight({
         gl.viewport(0, 0, w, h)
       }
       gl.uniform2f(size, w, h)
-      gl.uniform2f(pointer, x.get(), y.get())
+      gl.uniform2f(position, pointer.current.x, pointer.current.y)
       gl.uniform1f(time, now / 1000)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       frame = requestAnimationFrame(draw)
@@ -78,7 +75,7 @@ export default function ZayaneHeroLight({
       shaders.forEach((s) => gl.deleteShader(s))
       gl.deleteProgram(program)
     }
-  }, [x, y])
+  }, [pointer])
 
   return (
     <canvas

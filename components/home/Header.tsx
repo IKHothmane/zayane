@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { navigation } from '@/lib/navigation'
-import { Search, User } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { CountLink, MobileMenu } from '../ui/HeaderClient'
 import HeaderShell from '../ui/HeaderShell'
 
@@ -26,9 +26,6 @@ export default function Header() {
         </nav>
         <Link href="/recherche" className="icon-btn" aria-label="Rechercher un produit">
           <Search size={22} strokeWidth={1.25} aria-hidden="true" />
-        </Link>
-        <Link href="/compte" className="icon-btn" aria-label="Compte client">
-          <User size={22} strokeWidth={1.25} aria-hidden="true" />
         </Link>
         <div className="hidden sm:flex">
           <CountLink type="favorites" />

@@ -12,7 +12,7 @@ export type Product = {
 export const products: Product[] = [
   {
     slug: 'heritage',
-    name: 'Heritage',
+    name: 'Moroccan Heritage',
     price: 999,
     color: 'Cognac',
     usage: 'Week-end et caractère',

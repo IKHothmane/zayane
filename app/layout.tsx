@@ -4,6 +4,7 @@ import AnnouncementBar from '@/components/home/AnnouncementBar'
 import Footer from '@/components/home/Footer'
 import Header from '@/components/home/Header'
 import JsonLd from '@/components/JsonLd'
+import ZayaneSplashScreen from '@/components/ui/zayane-splash-screen'
 import { brand, description, shareImage, site } from '@/lib/seo'
 import './globals.css'
 
@@ -36,8 +37,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       lang="fr-MA"
       className={`${serif.variable} ${sans.variable}`}
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
     >
       <body className="font-sans antialiased">
+        <ZayaneSplashScreen />
         <a href="#contenu" className="btn sr-only focus:not-sr-only focus:!absolute focus:z-50">
           Aller au contenu
         </a>

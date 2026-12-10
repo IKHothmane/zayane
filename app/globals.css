@@ -144,12 +144,42 @@
   }
 }
 
-/* Hero : animations en transform/masque uniquement, le texte reste peint dès le premier rendu */
-.hero-logo {
-  animation: hero-reveal 1.4s ease-out both;
+/* Hero : sur mobile, le contenu est peint immédiatement, sans animation d'entrée */
+.hero-enter {
+  animation: hero-enter 0.6s ease-out both;
 }
-.hero-rise {
-  animation: hero-rise 0.9s ease-out both;
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .hero-logo {
+    animation: hero-reveal 1.4s ease-out both;
+  }
+  .hero-rise {
+    animation: hero-rise 0.9s ease-out both;
+  }
+  .hero-stage {
+    perspective: 1200px;
+  }
+  .hero-tilt {
+    transform: rotateX(calc(var(--py, 0) * -10deg)) rotateY(calc(var(--px, 0) * 12deg));
+    transition: transform 0.35s ease-out;
+  }
+  .hero-shadow {
+    transform: translateX(calc(var(--px, 0) * -56px));
+    transition: transform 0.35s ease-out;
+  }
+  .hero-depth {
+    transform: translateY(calc(var(--scroll, 0) * 32px));
+  }
 }
 @keyframes hero-reveal {
   from {
@@ -167,15 +197,105 @@
     transform: none;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter {
+    animation: none;
+  }
+}
+
 .header-dark :focus-visible {
   outline-color: #c5a36a;
 }
 .header-dark img {
   mix-blend-mode: screen;
 }
-@media (prefers-reduced-motion: reduce) {
-  .hero-logo,
-  .hero-rise {
-    animation: none;
+
+/* Introduction : mobile 1,2 s au total, ordinateur 2,2 s */
+.splash {
+  display: none;
+}
+html[data-splash] .splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  background: #14110e;
+  color: #c5a36a;
+  animation: splash-out 0.3s ease-in 0.9s forwards;
+}
+html[data-splash] body {
+  overflow: hidden;
+}
+.splash-name {
+  font-family: var(--font-serif);
+  font-size: clamp(2.75rem, 11vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+}
+.splash-name span {
+  display: inline-block;
+  animation: splash-rise 0.35s ease-out both;
+  animation-delay: calc(var(--i) * 0.07s);
+}
+.splash-line {
+  display: block;
+  height: 1px;
+  width: 12rem;
+  margin: 1.25rem auto;
+  background: currentColor;
+  animation: splash-draw 0.5s ease-out 0.3s both;
+}
+.splash-tag {
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  animation: splash-rise 0.35s ease-out 0.45s both;
+}
+.splash-skip {
+  position: absolute;
+  right: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  color: #f5efe6b3;
+}
+@media (min-width: 1024px) {
+  html[data-splash] .splash {
+    animation-duration: 0.5s;
+    animation-delay: 1.7s;
+  }
+  .splash-name span {
+    animation-duration: 0.6s;
+    animation-delay: calc(var(--i) * 0.13s);
+  }
+  .splash-line {
+    animation-duration: 0.8s;
+    animation-delay: 0.7s;
+  }
+  .splash-tag {
+    animation-duration: 0.6s;
+    animation-delay: 1s;
+  }
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+@keyframes splash-draw {
+  from {
+    transform: scaleX(0);
   }
 }

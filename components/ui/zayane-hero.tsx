@@ -7,19 +7,16 @@ import { site } from '@/lib/seo'
 import ZayaneProductSelector, { type HeroProduct } from './zayane-product-selector'
 
 // Le premier fichier présent dans public/images/home est utilisé.
-const visuals: Record<string, { name: string; files: string[]; features: string[] }> = {
+const visuals: Record<string, { files: string[]; features: string[] }> = {
   heritage: {
-    name: 'Moroccan Heritage',
     files: ['hero-heritage.webp', 'hero-mobile.webp', 'heritage.webp'],
     features: ['Coloris cognac', 'Motifs géométriques marocains'],
   },
   'black-edition': {
-    name: 'Black Edition',
     files: ['hero-black.webp', 'black-edition.webp'],
     features: ['Coloris noir', 'Pour le voyage d’affaires'],
   },
   'travel-sport': {
-    name: 'Travel Sport',
     files: ['hero-sport.webp', 'travel-sport.webp'],
     features: ['Coloris marron foncé', 'Compartiment chaussures séparé'],
   },
@@ -30,12 +27,12 @@ export default function ZayaneHero() {
     const visual = visuals[p.slug]
     return {
       slug: p.slug,
-      name: visual.name,
+      name: p.name,
       price: p.price,
       description: p.description,
       features: visual.features,
       image: visual.files.map(image).find(Boolean) ?? null,
-      alt: `Sac de voyage ZAYANE ${visual.name}, coloris ${p.color.toLowerCase()}`,
+      alt: `Sac de voyage ZAYANE ${p.name}, coloris ${p.color.toLowerCase()}`,
     }
   })
   const texture = image('leather-texture.webp') ?? image('texture-cuir.webp')
@@ -77,8 +74,7 @@ export default function ZayaneHero() {
           alt=""
           fill
           sizes="100vw"
-          quality={75}
-          className="object-cover opacity-[0.07]"
+          className="hidden object-cover opacity-[0.07] lg:block"
         />
       )}
       <div className="wrap relative grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
