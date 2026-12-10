@@ -1,0 +1,214 @@
+.trust {
+  background: linear-gradient(110deg, #3c2416, #25170f 55%, #392115);
+  color: #fff7ec;
+  border-block: 1px solid #c5a36a55;
+}
+.trust ul {
+  width: min(94%, 68rem);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: 0.75rem;
+}
+.trust li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  text-align: center;
+  padding-inline: 0.35rem;
+  font-size: clamp(0.7rem, 1.4vw, 0.95rem);
+  line-height: 1.3;
+}
+.trust li + li {
+  border-inline-start: 1px solid #c5a36a70;
+}
+.trust svg {
+  color: #e2b978;
+  flex-shrink: 0;
+}
+
+.editorial {
+  --home-ivory: #f5efe6;
+  --home-ink: #4b2918;
+  --home-gold: #c5a36a;
+  --home-line: #c5a36a66;
+  color: var(--home-ink);
+  background-color: var(--home-ivory);
+}
+.collection {
+  --home-ivory: #f6f3ed;
+  background: var(--home-ivory);
+  color: var(--home-ink);
+  --home-ink: #191919;
+  scroll-margin-top: 5rem;
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+.collectionInner {
+  width: min(92%, 84rem);
+  margin-inline: auto;
+}
+.collectionHeading {
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+.collectionHeading > p {
+  color: #93532e;
+  font-size: 0.9375rem;
+}
+.collectionHeading h2 {
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  margin-block: 0.4rem 0.75rem;
+}
+.collectionHeading > div {
+  max-width: 40rem;
+}
+.collectionGrid {
+  display: grid;
+  gap: 2.5rem 1.5rem;
+}
+.collectionCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.cardVisual {
+  position: relative;
+}
+.photoLink {
+  display: block;
+}
+.cardPhoto {
+  background: #e9e2d6;
+}
+.cardPhoto img {
+  padding: min(19%, 4.75rem) 0.75rem 0.65rem;
+  object-position: center bottom;
+}
+.favorite {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+.cardInfo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cardInfo h3 {
+  font-size: 1.375rem;
+}
+.cardInfo p {
+  margin-top: 0.25rem;
+  color: #19191999;
+  font-size: 0.9375rem;
+}
+.cardInfo strong {
+  font-weight: 400;
+  white-space: nowrap;
+}
+.cardActions {
+  margin-top: auto;
+}
+.cartButton {
+  width: 100%;
+  border: 1px solid var(--home-ink);
+  background: transparent;
+  color: var(--home-ink);
+}
+.cartButton:hover {
+  background: var(--home-ink);
+  color: #fff;
+}
+.collection :focus-visible,
+.editorial :focus-visible {
+  outline: 2px solid #895121;
+  outline-offset: 3px;
+}
+
+.editorial {
+  background-image: radial-gradient(ellipse at 5% 30%, #e9d5b660, transparent 45%);
+}
+.editorial > section,
+.story,
+.comparison {
+  border-top: 1px solid var(--home-line);
+}
+.editorial h2 {
+  color: var(--home-ink);
+}
+.editorial figure {
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.story {
+  background: linear-gradient(130deg, #e8d9c655, #fffaf280);
+}
+.comparison table {
+  background: #fffaf2;
+  border: 1px solid var(--home-line);
+  border-radius: 1rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.comparison :is(th, td) {
+  padding-inline: clamp(0.45rem, 2vw, 1.25rem);
+}
+.comparison thead {
+  background: #eadcc8;
+}
+.comparison tr > :first-child {
+  border-start-start-radius: inherit;
+}
+.comparison td:last-child {
+  font-weight: 650;
+}
+.newsletter {
+  background: radial-gradient(ellipse at 80% 25%, #63412b, #302016 70%);
+  color: #fff8ee;
+}
+.newsletter > section {
+  background: transparent;
+}
+.newsletter h2 {
+  color: #fff8ee;
+}
+.newsletter input:not([type='checkbox']) {
+  background: #fffaf1;
+  color: #321c11;
+}
+.newsletter button {
+  background: #f6dfb7;
+  color: #321c11;
+}
+.newsletter [role='status'] {
+  color: #f6dfb7;
+}
+
+@media (max-width: 540px) {
+  .trust li {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .trust svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+}
+@media (min-width: 660px) {
+  .collectionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .collectionGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

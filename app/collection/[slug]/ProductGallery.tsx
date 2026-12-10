@@ -1,0 +1,66 @@
+'use client'
+
+import Image from 'next/image'
+import { useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react'
+import styles from './product.module.css'
+
+export type ProductImage = { src: string; alt: string }
+
+export default function ProductGallery({ photos }: { photos: ProductImage[] }) {
+  const [active, setActive] = useState(0)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const current = photos[active]
+  const move = (step: number) => setActive((index) => (index + step + photos.length) % photos.length)
+
+  return (
+    <section aria-label="Galerie produit" onKeyDown={(event) => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault()
+        move(event.key === 'ArrowLeft' ? -1 : 1)
+      }
+    }}>
+      <div className={styles.gallery}
+        onTouchStart={(event) => {
+          const finger = event.touches[0]
+          touch.current = { x: finger.clientX, y: finger.clientY }
+        }}
+        onTouchCancel={() => { touch.current = null }}
+        onTouchEnd={(event) => {
+          const start = touch.current
+          touch.current = null
+          if (!start) return
+          const finger = event.changedTouches[0]
+          const dx = finger.clientX - start.x
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(finger.clientY - start.y)) move(dx < 0 ? 1 : -1)
+        }}>
+        <button className={styles.imageButton} type="button" aria-label="Agrandir la photo"
+          onClick={() => dialog.current?.showModal()}>
+          {photos.map((photo, index) => (
+            <Image key={photo.src} src={photo.src} alt={photo.alt} aria-hidden={index !== active}
+              fill preload={index === 0} sizes="(min-width: 900px) 55vw, 94vw"
+              className={index === active ? styles.activeImage : undefined} />
+          ))}
+          <span className={styles.zoom}><ZoomIn size={20} aria-hidden /></span>
+        </button>
+        {photos.length > 1 && <>
+          <button type="button" className={styles.previous} onClick={() => move(-1)} aria-label="Photo précédente"><ChevronLeft aria-hidden /></button>
+          <button type="button" className={styles.next} onClick={() => move(1)} aria-label="Photo suivante"><ChevronRight aria-hidden /></button>
+        </>}
+      </div>
+      <div className={styles.thumbnails}>
+        {photos.map((photo, index) => (
+          <button key={photo.src} type="button" onClick={() => setActive(index)}
+            aria-pressed={index === active} aria-label={photo.alt}>
+            <Image src={photo.src} alt="" fill sizes="96px" />
+          </button>
+        ))}
+      </div>
+      <dialog ref={dialog} className={styles.dialog} aria-label="Photo agrandie">
+        <button type="button" aria-label="Fermer le zoom" onClick={() => dialog.current?.close()}><X aria-hidden /></button>
+        <Image src={current.src} alt={current.alt} fill sizes="90vw" />
+      </dialog>
+    </section>
+  )
+}

@@ -72,8 +72,9 @@ export function setQuantity(slug: string, qty: number) {
   write(CART, toCart({ ...toCart(parse(raw(CART))), [slug]: qty }))
 }
 
-export function addToCart(slug: string) {
-  setQuantity(slug, (toCart(parse(raw(CART)))[slug] || 0) + 1)
+export function addToCart(slug: string, quantity = 1) {
+  if (!Number.isInteger(quantity) || quantity < 1) return
+  setQuantity(slug, (toCart(parse(raw(CART)))[slug] || 0) + quantity)
 }
 
 export function clearCart() {

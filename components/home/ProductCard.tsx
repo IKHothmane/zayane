@@ -17,7 +17,7 @@ export default function ProductCard({ product }: { product: Product }) {
           <Photo
             ratio="aspect-[4/3]"
             fit="contain"
-            file={`${product.slug}.webp`}
+            file={product.photo}
             alt={`${product.name}, coloris ${product.color.toLowerCase()}`}
             sizes={sizes}
           />

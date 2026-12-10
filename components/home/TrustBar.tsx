@@ -1,11 +1,23 @@
-const items = ['Livraison partout au Maroc', 'Paiement à la livraison', 'Prix en dirhams']
+import { CreditCard, Tag, Truck } from 'lucide-react'
+import styles from './home.module.css'
+
+const items = [
+  { label: 'Livraison partout au Maroc', Icon: Truck },
+  { label: 'Paiement à la livraison', Icon: CreditCard },
+  { label: 'Prix en dirhams', Icon: Tag },
+]
 
 export default function TrustBar() {
   return (
-    <ul className="wrap flex flex-col items-center gap-2 border-b border-ink/10 py-6 text-sm md:flex-row md:justify-center md:gap-16">
-      {items.map((label) => (
-        <li key={label}>{label}</li>
-      ))}
-    </ul>
+    <div className={styles.trust}>
+      <ul aria-label="Livraison, paiement et devise">
+        {items.map(({ label, Icon }) => (
+          <li key={label}>
+            <Icon size={24} strokeWidth={1.6} aria-hidden />
+            <span>{label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

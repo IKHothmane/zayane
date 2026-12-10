@@ -12,6 +12,7 @@ import TrustBar from '@/components/home/TrustBar'
 import JsonLd from '@/components/JsonLd'
 import ZayaneHero from '@/components/ui/zayane-hero'
 import { brand, site } from '@/lib/seo'
+import styles from '@/components/home/home.module.css'
 
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
@@ -31,14 +32,16 @@ export default function Home() {
       <ZayaneHero />
       <TrustBar />
       <FeaturedCollection />
-      <BrandStory />
-      <Craftsmanship />
-      <Lifestyle />
-      <BrandBenefits />
-      <Reviews />
-      <Journal />
-      <FAQ />
-      <Newsletter />
+      <div className={styles.editorial}>
+        <div className={styles.story}><BrandStory /></div>
+        <Craftsmanship />
+        <div className={styles.story}><Lifestyle /></div>
+        <div className={styles.comparison}><BrandBenefits /></div>
+        <Reviews />
+        <Journal />
+        <div className={styles.story}><FAQ /></div>
+        <div className={styles.newsletter}><Newsletter /></div>
+      </div>
     </>
   )
 }

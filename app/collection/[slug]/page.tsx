@@ -1,91 +1,92 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import JsonLd from '@/components/JsonLd'
-import { AddToCart, FavoriteButton } from '@/components/ui/CartButtons'
-import Photo from '@/components/ui/Photo'
-import { formatPrice, products } from '@/lib/catalogue'
-import { image } from '@/lib/images'
+import { formatPrice, products, type Product } from '@/lib/catalogue'
 import { breadcrumb, pageMetadata, site } from '@/lib/seo'
+import ProductDetails, { ProductSummary } from './ProductDetails'
+import ProductGallery from './ProductGallery'
+import styles from './product.module.css'
 
 type Props = { params: Promise<{ slug: string }> }
 
+const productPath = (slug: string) => `/collection/${slug}`
+const photoPath = (file: string) => `/images/home/${file}`
+const mainAlt = (product: Product) => product.slug === 'travel-sport'
+  ? 'Sac ZAYANE Travel Sport en cuir marron avec compartiment chaussures ouvert'
+  : `Sac de voyage ZAYANE ${product.model}, cuir ${product.color.toLowerCase()}, vue de face`
+
 export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }))
+  return products.map(({ slug }) => ({ slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const p = products.find((p) => p.slug === slug)
-  return p
-    ? pageMetadata(p.name, p.description, `/collection/${slug}`)
-    : { title: 'Produit introuvable', robots: { index: false } }
+  const product = products.find((item) => item.slug === slug)
+  if (!product) return { title: 'Produit introuvable', robots: { index: false } }
+
+  const title = `${product.model} – ${product.name.replace(' ZAYANE', '')}`
+  const description = `${product.description} ${formatPrice(product.price)} (MAD).`
+  const metadata = pageMetadata(title, description, productPath(slug))
+  const photo = photoPath(product.photo)
+  return {
+    ...metadata,
+    openGraph: { ...metadata.openGraph, images: [{ url: photo, alt: mainAlt(product) }] },
+    twitter: { card: 'summary_large_image', title, description, images: [photo] },
+  }
 }
 
 export default async function Page({ params }: Props) {
   const { slug } = await params
-  const p = products.find((p) => p.slug === slug)
-  if (!p) notFound()
-  const url = `${site}/collection/${slug}`
-  const photo = image(`${slug}.webp`)
+  const product = products.find((item) => item.slug === slug)
+  if (!product) notFound()
+  const path = productPath(slug)
+  const url = site + path
+  const photos = [
+    { src: photoPath(product.photo), alt: mainAlt(product) },
+    ...product.gallery.map(({ file, alt }) => ({ src: photoPath(file), alt })),
+  ]
+
   return (
-    <div className="wrap page">
-      <JsonLd
-        data={{
+    <div className={styles.page}>
+      <div className={styles.shell}>
+        <JsonLd data={{
           '@context': 'https://schema.org',
           '@type': 'Product',
-          name: p.name,
-          description: p.description,
+          name: `ZAYANE ${product.model}`,
+          description: product.detail,
           brand: { '@type': 'Brand', name: 'ZAYANE' },
-          color: p.color,
-          sku: p.slug,
+          color: product.color,
+          material: 'Cuir',
+          sku: product.slug,
           url,
-          image: photo ? site + photo : undefined,
-          // `availability` volontairement absent tant que le stock n'est pas confirmé.
-          offers: { '@type': 'Offer', price: p.price, priceCurrency: 'MAD', url },
-        }}
-      />
-      <JsonLd data={breadcrumb([[p.name, `/collection/${slug}`]])} />
-      <nav
-        aria-label="Fil d’Ariane"
-        className="mb-6 text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center"
-      >
-        <Link href="/" className="underline">
-          Accueil
-        </Link>{' '}
-        /{' '}
-        <Link href="/#collection" className="underline">
-          Collection
-        </Link>{' '}
-        / {p.name}
-      </nav>
-      <div className="grid gap-10 md:grid-cols-2">
-        <Photo
-          ratio="aspect-[4/3]"
-          fit="contain"
-
-          file={`${slug}.webp`}
-          alt={p.name}
-          sizes="(min-width: 768px) 50vw, 100vw"
-        />
-        <div>
-          <h1 className="text-5xl">{p.name}</h1>
-          <p className="mt-6">{p.description}</p>
-          <p className="mt-6 text-2xl">{formatPrice(p.price)}</p>
-          <p className="mt-2 text-sm">
-            Couleur : {p.color} · Usage : {p.usage}
-          </p>
-          <p className="mt-2 mb-6 text-sm">Disponibilité et frais de livraison à confirmer.</p>
-          <div className="flex flex-wrap items-start gap-3">
-            <div className="grow">
-              <AddToCart slug={slug} className="w-full" />
-            </div>
-            <FavoriteButton slug={slug} name={p.name} />
-          </div>
-          <Link href="/panier" className="link-btn mt-3">
-            Voir le panier
-          </Link>
+          image: photos.map(({ src }) => site + src),
+          offers: { '@type': 'Offer', price: product.price, priceCurrency: 'MAD', url },
+        }} />
+        <JsonLd data={breadcrumb([[product.model, path]])} />
+        <nav aria-label="Fil d’Ariane" className={styles.breadcrumb}>
+          <Link href="/">Accueil</Link><span aria-hidden>/</span>
+          <Link href="/#collection">Collection voyage</Link><span aria-hidden>/</span>
+          <span aria-current="page">{product.model}</span>
+        </nav>
+        <div className={styles.hero}>
+          <ProductGallery key={slug} photos={photos} />
+          <ProductSummary product={product} />
         </div>
+        <ProductDetails product={product} />
+        <section className={styles.reveal} aria-labelledby="related-products">
+          <h2 id="related-products">Produits similaires</h2>
+          <div className={styles.related}>
+            {products.filter((item) => item.slug !== slug).map((item) => (
+              <Link href={productPath(item.slug)} key={item.slug} className={styles.relatedCard}>
+                <div><Image src={photoPath(item.photo)} alt={mainAlt(item)} fill sizes="(min-width: 900px) 35vw, 48vw" /></div>
+                <h3>{item.model}</h3>
+                <p>{formatPrice(item.price)}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   )

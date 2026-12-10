@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs'
 
-// Liste établie au build : sur Cloudflare, le serveur n'a pas accès au dossier public.
+// Liste établie au démarrage et au build (Cloudflare n’a pas accès au dossier public).
+// Après avoir ajouté ou renommé une image, redémarrer `npm run dev`.
 const homeImages = readdirSync(new URL('./public/images/home/', import.meta.url)).filter((file) =>
   file.endsWith('.webp'),
 )

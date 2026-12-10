@@ -15,21 +15,21 @@ const visuals: Record<string, { sources: Source[]; features: string[] }> = {
     sources: [
       { file: 'hero-heritage.webp', shape: 'cutout' },
       { file: 'hero-desktop.webp', shape: 'wide', position: '78% center' },
-      { file: 'heritage.webp', shape: 'wide' },
+      { file: 'sac-cognac.webp', shape: 'cutout' },
     ],
     features: ['Coloris cognac', 'Motifs géométriques marocains'],
   },
   'black-edition': {
     sources: [
       { file: 'hero-black.webp', shape: 'cutout' },
-      { file: 'black-edition.webp', shape: 'square' },
+      { file: 'sac-noir.webp', shape: 'cutout' },
     ],
     features: ['Coloris noir', 'Pour le voyage d’affaires'],
   },
   'travel-sport': {
     sources: [
       { file: 'hero-sport.webp', shape: 'cutout' },
-      { file: 'travel-sport.webp', shape: 'square' },
+      { file: 'sac-sport.webp', shape: 'cutout' },
     ],
     features: ['Coloris marron foncé', 'Compartiment chaussures séparé'],
   },
