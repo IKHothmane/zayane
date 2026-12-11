@@ -49,9 +49,9 @@ export default function FeaturedCollection() {
                     <div className={styles.cardInfo}>
                       <div>
                         <h3>
-                          <Link href={href}>{product.name}</Link>
+                          <Link href={href}>{product.model}</Link>
                         </h3>
-                        <p>{product.color}</p>
+                        <p>{product.name}</p>
                       </div>
                       <strong>{formatPrice(product.price)}</strong>
                     </div>

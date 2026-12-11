@@ -41,6 +41,7 @@ export default function ZayaneHero() {
     const source = visual.sources.find((s) => image(s.file))
     return {
       slug: p.slug,
+      model: p.model,
       name: p.name,
       short: p.short,
       price: p.price,

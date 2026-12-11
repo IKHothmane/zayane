@@ -15,6 +15,7 @@ const frames = {
 
 export type HeroProduct = {
   slug: string
+  model: string
   name: string
   short: string
   price: number
@@ -133,9 +134,10 @@ export default function ZayaneProductSelector({ products }: { products: HeroProd
             className={`col-start-1 row-start-1 min-w-0 ${p.slug === product.slug ? '' : 'invisible'}`}
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <p className="font-serif text-3xl">{p.name}</p>
+              <p className="font-serif text-2xl">{p.model}</p>
               <p className="text-xl text-[#C5A36A]">{formatPrice(p.price)}</p>
             </div>
+            <p className="mt-1 text-sm">{p.name}</p>
             <p className="mt-2 text-sm text-[#F5EFE6]/80 sm:min-h-12">{p.description}</p>
             <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
               {p.features.map((f) => (

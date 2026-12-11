@@ -36,10 +36,16 @@ export default function ProductGallery({ photos }: { photos: ProductImage[] }) {
           if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(finger.clientY - start.y)) move(dx < 0 ? 1 : -1)
         }}>
         <button className={styles.imageButton} type="button" aria-label="Agrandir la photo"
-          onClick={() => dialog.current?.showModal()}>
+          onClick={() => dialog.current?.showModal()}
+          onPointerMove={(event) => {
+            if (event.pointerType !== 'mouse') return
+            const box = event.currentTarget.getBoundingClientRect()
+            event.currentTarget.style.setProperty('--zx', `${((event.clientX - box.left) / box.width) * 100}%`)
+            event.currentTarget.style.setProperty('--zy', `${((event.clientY - box.top) / box.height) * 100}%`)
+          }}>
           {photos.map((photo, index) => (
             <Image key={photo.src} src={photo.src} alt={photo.alt} aria-hidden={index !== active}
-              fill preload={index === 0} sizes="(min-width: 900px) 55vw, 94vw"
+              fill preload={index === 0} sizes="(min-width: 900px) 120vw, 94vw"
               className={index === active ? styles.activeImage : undefined} />
           ))}
           <span className={styles.zoom}><ZoomIn size={20} aria-hidden /></span>
