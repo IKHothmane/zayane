@@ -1,6 +1,6 @@
 'use client'
 import Image from 'next/image'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { useAutoplay } from '@/hooks/use-autoplay'
 import { useHeroAnimation } from '@/hooks/use-hero-animation'
@@ -56,6 +56,18 @@ export default function ZayaneProductSelector({ products }: { products: HeroProd
     show(next)
   }
 
+  // Mobile : un glissement horizontal passe au sac suivant ou précédent.
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const swipe = (e: React.TouchEvent) => {
+    const start = touch.current
+    touch.current = null
+    if (!start) return
+    const dx = e.changedTouches[0].clientX - start.x
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(e.changedTouches[0].clientY - start.y)) return
+    const step = dx < 0 ? 1 : -1
+    select(products[(products.indexOf(product) + step + products.length) % products.length].slug)
+  }
+
   // Les bords de la photo se fondent dans le décor : aucun cadre visible.
   const visual = (p: HeroProduct) =>
     p.image && (
@@ -82,7 +94,16 @@ export default function ZayaneProductSelector({ products }: { products: HeroProd
       onFocus={() => setHold(true)}
       onBlur={() => setHold(false)}
     >
-      <div className="relative mx-auto aspect-[4/3] w-full max-w-2xl lg:aspect-[3/2] lg:w-[clamp(28rem,calc((100svh-27rem)*1.5),100%)] lg:max-w-full">
+      <div
+        onTouchStart={(e) => {
+          touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+        }}
+        onTouchEnd={swipe}
+        onTouchCancel={() => {
+          touch.current = null
+        }}
+        className="relative mx-auto aspect-[4/3] w-full max-w-2xl touch-pan-y lg:aspect-[3/2] lg:w-[clamp(28rem,calc((100svh-27rem)*1.5),100%)] lg:max-w-full"
+      >
         <div
           aria-hidden="true"
           className="absolute inset-x-[12%] -bottom-2 h-8 rounded-[50%] bg-black/80 blur-2xl"
