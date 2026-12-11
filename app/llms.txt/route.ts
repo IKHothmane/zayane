@@ -14,6 +14,9 @@ export function GET() {
         `- [${p.name}](${site}/collection/${p.slug}) : ${p.description} ${formatPrice(p.price)}.`,
     ),
     '## Informations',
+    `- [Livraison et retours](${site}/livraison-retours)`,
+    `- [Politique de remboursement](${site}/politique-de-remboursement)`,
+    `- [Contact ZAYANE](${site}/contact)`,
     `- [Questions fréquentes](${site}/faq)`,
     ...articles.map((a) => `- [${a.title}](${site}/journal/${a.slug})`),
   ].join('\n')

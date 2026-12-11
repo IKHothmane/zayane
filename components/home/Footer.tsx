@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { products } from '@/lib/catalogue'
-import { business } from '@/lib/config'
+import { business, whatsappUrl } from '@/lib/config'
 import { navigation, serviceLinks } from '@/lib/navigation'
 
 const columns: [string, [string, string][]][] = [
@@ -38,6 +38,34 @@ export default function Footer() {
           <p className="mt-3 text-sm text-white/80">
             Maroquinerie marocaine : trois sacs de voyage, une identité.
           </p>
+          {business.legalName && <p className="mt-2 text-sm">{business.legalName}</p>}
+          {business.address && (
+            <p className="text-sm">
+              {business.address.street}, {business.address.postalCode} {business.address.city},
+              Maroc
+            </p>
+          )}
+          {business.contactEmail && (
+            <p>
+              <a className="text-sm underline" href={`mailto:${business.contactEmail}`}>
+                {business.contactEmail}
+              </a>
+            </p>
+          )}
+          {business.contactPhone && (
+            <p>
+              <a className="text-sm underline" href={`tel:${business.contactPhone}`}>
+                {business.contactPhone}
+              </a>
+            </p>
+          )}
+          {business.whatsapp && (
+            <p>
+              <a className="text-sm underline" href={whatsappUrl()}>
+                WhatsApp
+              </a>
+            </p>
+          )}
           {social.length > 0 && (
             <ul className="mt-4 flex gap-4">
               {social.map(([name, url]) => (
@@ -71,8 +99,8 @@ export default function Footer() {
         ))}
       </div>
       <p className="wrap mt-8 text-xs text-white/60">
-        © {new Date().getFullYear()} ZAYANE · Pays : Maroc · Devise : MAD · Paiement : à la
-        livraison
+        © {new Date().getFullYear()} ZAYANE · Pays : Maroc · Devise : {business.currency} · Paiement
+        : à la livraison
       </p>
     </footer>
   )

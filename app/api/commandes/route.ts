@@ -1,12 +1,13 @@
 import { products } from '@/lib/catalogue'
 import { db } from '@/lib/db'
+import { limits } from '@/lib/order-limits'
 export async function POST(req: Request) {
   try {
     const raw = await req.text()
     if (raw.length > 12000) return Response.json({ error: 'Requête trop longue' }, { status: 413 })
     const b = JSON.parse(raw)
-    for (const key of ['name', 'phone', 'city', 'address'])
-      if (typeof b[key] !== 'string' || !b[key].trim() || b[key].length > 250)
+    for (const key of ['name', 'phone', 'city', 'address'] as const)
+      if (typeof b[key] !== 'string' || !b[key].trim() || b[key].length > limits[key])
         return Response.json({ error: 'Coordonnées invalides' }, { status: 400 })
     if (!/^[+\d\s()-]{8,20}$/.test(b.phone))
       return Response.json({ error: 'Téléphone invalide' }, { status: 400 })

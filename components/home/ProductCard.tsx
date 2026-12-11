@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { formatPrice, type Product } from '@/lib/catalogue'
 import { image } from '@/lib/images'
-import { AddToCart, FavoriteButton } from '../ui/CartButtons'
+import { OrderButton } from '../ui/CartButtons'
 import Photo from '../ui/Photo'
 import QuickView from '../ui/QuickView'
 
@@ -33,9 +33,6 @@ export default function ProductCard({ product }: { product: Product }) {
             </div>
           )}
         </Link>
-        <div className="absolute top-2 right-2">
-          <FavoriteButton slug={product.slug} name={product.name} />
-        </div>
       </div>
       <h3 className="mt-4 text-2xl md:text-3xl">
         <Link href={href} className="flex min-h-11 items-center">
@@ -46,7 +43,7 @@ export default function ProductCard({ product }: { product: Product }) {
       <p className="mt-1 mb-3 text-sm text-ink/70">Couleur : {product.color}</p>
       <div className="mt-auto">
         <QuickView product={product} />
-        <AddToCart slug={product.slug} className="w-full !px-2" />
+        <OrderButton slug={product.slug} className="w-full !px-2" />
       </div>
     </article>
   )

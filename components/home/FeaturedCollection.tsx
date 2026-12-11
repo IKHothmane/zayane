@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { formatPrice, products } from '@/lib/catalogue'
-import { AddToCart, FavoriteButton } from '../ui/CartButtons'
+import { OrderButton } from '../ui/CartButtons'
 import Photo from '../ui/Photo'
 import QuickView from '../ui/QuickView'
 import CollectionLamp, { CollectionLighting } from './CollectionLamp'
@@ -10,12 +10,14 @@ export default function FeaturedCollection() {
   return (
     <section id="collection" className={styles.collection} aria-labelledby="collection-title">
       <div className={styles.collectionInner}>
-        <header className={styles.collectionHeading}>
-          <p>Collection voyage</p>
-          <h2 id="collection-title">Trois styles. Une signature.</h2>
-          <div>Des sacs de voyage en cuir, pensés pour vos déplacements.</div>
-        </header>
-        <CollectionLighting>
+        <CollectionLighting
+          heading={
+            <header className={styles.collectionHeading}>
+              <h2 id="collection-title">Trois styles. Une signature.</h2>
+              <div>Des sacs de voyage en cuir, pensés pour vos déplacements.</div>
+            </header>
+          }
+        >
           <div className={styles.collectionGrid}>
             {products.map((product) => {
               const href = `/collection/${product.slug}`
@@ -41,9 +43,6 @@ export default function FeaturedCollection() {
                           sizes="(min-width: 1400px) 430px, (min-width: 900px) 30vw, (min-width: 660px) 46vw, 92vw"
                         />
                       </Link>
-                      <div className={styles.favorite}>
-                        <FavoriteButton slug={product.slug} name={product.model} />
-                      </div>
                     </div>
                   </CollectionLamp>
                   <div className={styles.cardBody}>
@@ -57,7 +56,7 @@ export default function FeaturedCollection() {
                       <strong>{formatPrice(product.price)}</strong>
                     </div>
                     <div className={styles.cardActions}>
-                      <AddToCart slug={product.slug} className={styles.cartButton} />
+                      <OrderButton slug={product.slug} className={styles.cartButton} />
                       <QuickView product={product} />
                     </div>
                   </div>

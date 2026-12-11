@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image, { getImageProps } from 'next/image'
 import Link from 'next/link'
 import JsonLd from '@/components/JsonLd'
 import { products } from '@/lib/catalogue'
@@ -52,8 +52,17 @@ export default function ZayaneHero() {
       alt: `${p.name}, coloris ${p.color.toLowerCase()}`,
     }
   })
-  // Décor : une photo SANS texte ni interface. À défaut, le patio de la section « histoire », flouté.
-  const atmosphere = image('hero-atmosphere.webp') ?? image('notre-histoire.webp')
+  // Décor : une photo SANS texte ni interface. À défaut, le patio de la section « histoire ».
+  const atmosphere = image('hero-patio.webp') ?? image('notre-histoire.webp')
+
+  const decor = atmosphere
+    ? getImageProps({ src: atmosphere, alt: '', fill: true, sizes: '100vw' }).props
+    : null
+  // Sur mobile : un recadrage vertical du même décor, derrière le sac.
+  const crop = image('hero-patio-mobile.webp') ?? atmosphere
+  const decorMobile = crop
+    ? getImageProps({ src: crop, alt: '', fill: true, sizes: '100vw' }).props
+    : null
 
   return (
     <section
@@ -86,19 +95,19 @@ export default function ZayaneHero() {
           })),
         }}
       />
-      {atmosphere && (
-        <div aria-hidden="true" className="hero-atmosphere absolute inset-0 hidden lg:block">
-          <Image src={atmosphere} alt="" fill sizes="100vw" className="object-cover" />
-        </div>
+      {decor && decorMobile && (
+        <picture className="hero-atmosphere absolute inset-x-0 top-0 h-[34rem] lg:bottom-0 lg:h-auto">
+          <source media="(min-width: 1024px)" srcSet={decor.srcSet} sizes="100vw" />
+          <img {...decorMobile} alt="" loading="eager" className="object-cover" />
+        </picture>
       )}
       <div className="wrap relative grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
-        <div className="text-center lg:text-left">
+        <div className="max-lg:sr-only lg:text-left">
           <Image
             src="/logo.png"
             alt=""
             width={108}
             height={72}
-            loading="eager"
             className="hero-logo mx-auto mb-5 mix-blend-screen lg:mx-0"
           />
           <p className="text-xs tracking-[.3em] text-[#C5A36A]">MAROQUINERIE D’EXCEPTION</p>
@@ -106,12 +115,13 @@ export default function ZayaneHero() {
             id="hero-title"
             className="hero-rise mt-4 text-5xl leading-[1.02] sm:text-6xl xl:text-7xl"
           >
-            L&apos;art du cuir. L&apos;esprit du voyage.
+            Sacs de voyage en cuir au Maroc
           </h1>
           <p className="mx-auto mt-5 max-w-md lg:mx-0">
-            Découvrez des sacs de voyage au caractère intemporel, inspirés du patrimoine marocain.
+            Du cuir cognac au noir texturé, découvrez trois sacs ZAYANE, dont le Travel Sport avec
+            compartiment chaussures.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
+          <div className="mt-8 flex gap-3 max-lg:hidden">
             <Link href="/#collection" className="btn !bg-[#C5A36A] !text-[#14110E]">
               Découvrir la collection
             </Link>

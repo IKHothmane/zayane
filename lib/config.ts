@@ -1,16 +1,52 @@
-/**
- * Informations commerciales. `null` = pas encore communiquée :
- * l'interface ne l'invente jamais, elle la masque ou affiche « à venir ».
- */
+type DayRange = { min: number; max: number }
+type Address = { street: string; city: string; postalCode?: string; region?: string }
+type ShippingRate = { label: string; price: number; region?: string }
+type ReturnPolicy = {
+  days: number
+  method: 'mail' | 'store'
+  fee: number | 'customer'
+  terms: string
+  refundMethod: string
+  refundDays?: number
+}
+
+export type ProductCommerce = {
+  availability: 'in_stock' | 'out_of_stock' | 'preorder' | 'backorder'
+  availabilityDate?: string
+  condition: 'new' | 'used' | 'refurbished'
+  gtin?: string
+  mpn?: string
+  identifiersExist?: boolean
+}
+
+// Renseigner uniquement des informations confirmées. Les montants sont en MAD.
 export const business = {
+  legalName: null as string | null,
+  legalIdentifiers: null as string | null,
+  address: null as Address | null,
   contactEmail: null as string | null,
   contactPhone: null as string | null,
   whatsapp: null as string | null,
-  returnPolicy: null as string | null,
-  deliveryDetails: null as string | null,
+  country: 'MA',
+  currency: 'MAD',
+  shipping: {
+    rates: [] as ShippingRate[],
+    handlingDays: null as DayRange | null,
+    transitDays: null as DayRange | null,
+    freeFrom: null as number | null,
+  },
+  returns: null as ReturnPolicy | null,
+  commerce: {
+    heritage: null,
+    'black-edition': null,
+    'travel-sport': null,
+  } as Record<string, ProductCommerce | null>,
   social: {
     Instagram: null as string | null,
     Facebook: null as string | null,
     TikTok: null as string | null,
   },
 }
+
+export const whatsappUrl = () =>
+  business.whatsapp ? `https://wa.me/${business.whatsapp.replace(/\D/g, '')}` : undefined

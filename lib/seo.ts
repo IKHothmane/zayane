@@ -4,8 +4,9 @@ export const site =
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.NODE_ENV === 'production' ? 'https://zayane.ma' : 'http://localhost:3000')
 export const brand = 'ZAYANE'
+export const homeTitle = 'Sac de voyage en cuir au Maroc'
 export const description =
-  'ZAYANE, maroquinerie marocaine : sacs de voyage en cuir cognac, noir texturé et Travel Sport. Livraison partout au Maroc, paiement à la livraison.'
+  'Découvrez les sacs de voyage en cuir ZAYANE au Maroc : cognac, noir texturé ou avec compartiment chaussures. Prix en MAD et paiement à la livraison.'
 
 export const shareImage = {
   url: '/images/home/og-home.webp',

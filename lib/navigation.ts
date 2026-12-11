@@ -8,6 +8,7 @@ export const navigation: [href: string, label: string][] = [
 
 export const serviceLinks: [href: string, label: string][] = [
   ['/livraison-retours', 'Livraison et retours'],
+  ['/politique-de-remboursement', 'Politique de remboursement'],
   ['/faq', 'FAQ'],
   ['/contact', 'Contact'],
   ['/cgv', 'Conditions générales de vente'],

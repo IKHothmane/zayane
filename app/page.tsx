@@ -11,10 +11,10 @@ import Reviews from '@/components/home/Reviews'
 import TrustBar from '@/components/home/TrustBar'
 import JsonLd from '@/components/JsonLd'
 import ZayaneHero from '@/components/ui/zayane-hero'
-import { brand, site } from '@/lib/seo'
+import { brand, description, homeTitle, pageMetadata, site } from '@/lib/seo'
 import styles from '@/components/home/home.module.css'
 
-export const metadata: Metadata = { alternates: { canonical: '/' } }
+export const metadata: Metadata = pageMetadata(homeTitle, description, '/')
 
 export default function Home() {
   return (
@@ -25,6 +25,7 @@ export default function Home() {
           '@type': 'WebSite',
           name: brand,
           url: site,
+          description,
           inLanguage: 'fr-MA',
           publisher: { '@id': `${site}/#organization` },
         }}
@@ -33,14 +34,24 @@ export default function Home() {
       <TrustBar />
       <FeaturedCollection />
       <div className={styles.editorial}>
-        <div className={styles.story}><BrandStory /></div>
+        <div className={styles.story}>
+          <BrandStory />
+        </div>
         <Craftsmanship />
-        <div className={styles.story}><Lifestyle /></div>
-        <div className={styles.comparison}><BrandBenefits /></div>
+        <div className={styles.story}>
+          <Lifestyle />
+        </div>
+        <div className={styles.comparison}>
+          <BrandBenefits />
+        </div>
         <Reviews />
         <Journal />
-        <div className={styles.story}><FAQ /></div>
-        <div className={styles.newsletter}><Newsletter /></div>
+        <div className={styles.story}>
+          <FAQ />
+        </div>
+        <div className={styles.newsletter}>
+          <Newsletter />
+        </div>
       </div>
     </>
   )

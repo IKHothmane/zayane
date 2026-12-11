@@ -3,7 +3,6 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { products } from './catalogue'
 
 const CART = 'zayane-cart'
-const FAVORITES = 'zayane-favorites'
 const EVENT = 'zayane-store'
 
 function subscribe(callback: () => void) {
@@ -55,17 +54,9 @@ function toCart(value: unknown): Record<string, number> {
   return cart
 }
 
-const toList = (value: unknown) =>
-  Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
-
 export function useCart() {
   const text = useStored(CART)
   return useMemo(() => toCart(parse(text)), [text])
-}
-
-export function useFavorites() {
-  const text = useStored(FAVORITES)
-  return useMemo(() => toList(parse(text)), [text])
 }
 
 export function setQuantity(slug: string, qty: number) {
@@ -81,7 +72,14 @@ export function clearCart() {
   write(CART, {})
 }
 
-export function toggleFavorite(slug: string) {
-  const list = toList(parse(raw(FAVORITES)))
-  write(FAVORITES, list.includes(slug) ? list.filter((s) => s !== slug) : [...list, slug])
+export const ORDER_EVENT = 'zayane-order'
+
+export function openOrder() {
+  window.dispatchEvent(new Event(ORDER_EVENT))
+}
+
+/** « Commander » : seul le sac choisi est coché dans la fenêtre de commande. */
+export function orderNow(slug: string, quantity = 1) {
+  write(CART, toCart({ [slug]: quantity }))
+  openOrder()
 }

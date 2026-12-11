@@ -1,21 +1,25 @@
 'use client'
 import Link from 'next/link'
 import { useRef } from 'react'
-import { useCart, useFavorites } from '@/lib/store'
+import { openOrder, useCart } from '@/lib/store'
 import Icon from './Icon'
 
-export function CountLink({ type }: { type: 'cart' | 'favorites' }) {
+export function CartLink() {
   const cart = useCart()
-  const favorites = useFavorites()
-  const isCart = type === 'cart'
-  const count = isCart ? Object.values(cart).reduce((a, b) => a + b, 0) : favorites.length
+  const count = Object.values(cart).reduce((a, b) => a + b, 0)
   return (
     <Link
-      href={isCart ? '/panier' : '/favoris'}
+      href="/panier"
+      onClick={(e) => {
+        // La commande s'ouvre en fenêtre ; /panier reste accessible par son adresse.
+        if (location.pathname === '/panier') return
+        e.preventDefault()
+        openOrder()
+      }}
       className="icon-btn relative"
-      aria-label={`${isCart ? 'Panier' : 'Favoris'} : ${count} article(s)`}
+      aria-label={`Panier : ${count} article(s)`}
     >
-      <Icon name={isCart ? 'bag' : 'heart'} />
+      <Icon name="bag" />
       {count > 0 && (
         <span className="absolute top-0 right-0 min-w-4 rounded-full bg-cognac px-1 text-center text-[10px] text-white">
           {count}
@@ -28,7 +32,6 @@ export function CountLink({ type }: { type: 'cart' | 'favorites' }) {
 export function MobileMenu({ links }: { links: [string, string][] }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const close = () => dialog.current?.close()
-  const all: [string, string][] = [...links, ['/favoris', 'Favoris']]
   return (
     <div className="xl:hidden">
       <button
@@ -54,7 +57,7 @@ export function MobileMenu({ links }: { links: [string, string][] }) {
           <Icon name="close" />
         </button>
         <nav aria-label="Navigation mobile" className="mt-4 grid">
-          {all.map(([href, label]) => (
+          {links.map(([href, label]) => (
             <Link
               key={href}
               href={href}

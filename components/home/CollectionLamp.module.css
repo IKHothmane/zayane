@@ -1,26 +1,56 @@
-﻿.display {
+.display {
   position: relative;
   isolation: isolate;
 }
+/* Mur et sol derrière le sac : sombre lampe éteinte, éclairé quand elle est allumée. */
 .product {
   position: relative;
   isolation: isolate;
+  background: linear-gradient(#35261c 0 76%, #4a3526 76%, #24180f);
+}
+.product::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 9% at 50% 91%, #fff0cf, transparent),
+    radial-gradient(ellipse 75% 80% at 50% 38%, #fff1d6, #e0b273 45%, transparent 80%);
+  /* Cône de lumière aux bords doux, partant de la lampe. */
+  mask-image: conic-gradient(at 50% 13%, #0000 112deg, #000 142deg 218deg, #0000 248deg);
+  opacity: 0;
+}
+.display[data-lit='true'] .product::before {
+  opacity: 1;
 }
 .product::after {
   position: absolute;
   inset: 0;
   content: '';
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 25%, #ffdaa080, #f5bf6525 46%, transparent 73%);
+  background: radial-gradient(ellipse at 50% 25%, #ffdaa040, #f5bf6514 46%, transparent 73%);
   mix-blend-mode: screen;
   opacity: 0;
+}
+/* Titre à gauche, bouton à droite, à hauteur du sous-titre. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+.top header {
+  margin-bottom: 0;
 }
 .lamp {
   display: flex;
   width: fit-content;
   min-height: 44px;
   align-items: center;
-  margin: 0 auto 1rem;
+  margin: 0 0 -0.6rem auto;
   padding: 0.45rem 1rem;
   border-radius: 2rem;
   background: #4b2918;
@@ -65,6 +95,7 @@
   filter: brightness(1.13);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .product::before,
   .product::after,
   .fixture::after,
   .product img {

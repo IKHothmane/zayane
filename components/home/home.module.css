@@ -78,16 +78,11 @@
   display: block;
 }
 .cardPhoto {
-  background: #e9e2d6;
+  background: transparent;
 }
 .cardPhoto img {
   padding: min(19%, 4.75rem) 0.75rem 0.65rem;
   object-position: center bottom;
-}
-.favorite {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
 }
 .cardBody {
   display: flex;

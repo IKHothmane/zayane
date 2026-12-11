@@ -1,24 +1,33 @@
-﻿'use client'
+'use client'
 
 import Image from 'next/image'
 import { useId, useState, type ReactNode } from 'react'
 import styles from './CollectionLamp.module.css'
 
-export function CollectionLighting({ children }: { children: ReactNode }) {
+export function CollectionLighting({
+  heading,
+  children,
+}: {
+  heading: ReactNode
+  children: ReactNode
+}) {
   const [lampOn, setLampOn] = useState(false)
   const id = useId()
 
   return (
     <div className={styles.display} data-lit={lampOn}>
-      <button
-        type="button"
-        className={styles.lamp}
-        aria-pressed={lampOn}
-        aria-controls={id}
-        onClick={() => setLampOn((on) => !on)}
-      >
-        {lampOn ? 'Éteindre les lampes' : 'Allumer les lampes'}
-      </button>
+      <div className={styles.top}>
+        {heading}
+        <button
+          type="button"
+          className={styles.lamp}
+          aria-pressed={lampOn}
+          aria-controls={id}
+          onClick={() => setLampOn((on) => !on)}
+        >
+          {lampOn ? 'Éteindre les lampes' : 'Allumer les lampes'}
+        </button>
+      </div>
       <div id={id}>{children}</div>
     </div>
   )

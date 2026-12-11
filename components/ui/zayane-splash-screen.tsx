@@ -1,8 +1,8 @@
 'use client'
 import { useSplashScreen } from '@/hooks/use-splash-screen'
 
-// Première visite uniquement (ou adresse en ?intro pour la revoir). Sans JavaScript, sans localStorage ou avec animations réduites : rien.
-const decide = `try{if(location.search==='?intro'||!localStorage.getItem('zayane-intro')){localStorage.setItem('zayane-intro','1');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.setAttribute('data-splash','')}}catch(e){}`
+// Une fois par visite (onglet), ou avec ?intro pour la revoir. Sans JavaScript ou sans stockage : rien.
+const decide = `try{if(new URLSearchParams(location.search).has('intro')||!sessionStorage.getItem('zayane-intro')){sessionStorage.setItem('zayane-intro','1');document.documentElement.setAttribute('data-splash','')}}catch(e){}`
 
 export default function ZayaneSplashScreen() {
   const { ref, skip, onAnimationEnd } = useSplashScreen()

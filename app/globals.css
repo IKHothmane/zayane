@@ -168,21 +168,118 @@
     linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
     linear-gradient(to bottom, transparent, #000 5%, #000 90%, transparent);
 }
-.hero-cutout {
-  filter: drop-shadow(0 18px 18px rgb(0 0 0 / 0.55));
+/* Fenêtre de commande : feuille en bas sur mobile, fenêtre centrée sur ordinateur */
+.order-dialog {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 34rem;
+  max-height: 94dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 1rem 1rem 0 0;
+  background: #f6f3ed;
+  color: #191919;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
 }
-/* Décor marocain discret, flouté, assombri vers le texte et chaudement éclairé à droite */
+@media (min-width: 640px) {
+  .order-dialog {
+    margin: auto;
+    border-radius: 0.9rem;
+  }
+}
+.order-dialog::backdrop {
+  background: rgb(20 17 14 / 0.7);
+}
+body:has(.order-dialog[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .order-dialog[open] {
+    animation: order-in 0.25s ease-out;
+  }
+}
+@keyframes order-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.order-head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgb(25 25 25 / 0.1);
+  background: #f6f3ed;
+}
+@media (min-width: 640px) {
+  .order-head {
+    padding-inline: 1.5rem;
+  }
+}
+.order-dialog input:not([type='checkbox']) {
+  border-color: rgb(25 25 25 / 0.2);
+  border-radius: 0.4rem;
+}
+.order-choice {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  cursor: pointer;
+  padding: 0.5rem;
+  border: 2px solid transparent;
+  border-radius: 0.6rem;
+  background: white;
+  text-align: center;
+}
+.order-choice:has(:checked) {
+  border-color: var(--color-cognac);
+}
+.order-total {
+  padding-block: 0.75rem;
+}
+/* Le total et le bouton restent visibles pendant la saisie. */
+.order-dialog .order-total {
+  position: sticky;
+  bottom: 0;
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  border-top: 1px solid rgb(25 25 25 / 0.1);
+  background: #f6f3ed;
+}
+@media (min-width: 640px) {
+  .order-dialog .order-total {
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
+  }
+}
+
+/* La photo du hero n'est pas filtrée : seule une ombre sous le texte garde la lisibilité. */
+@media (min-width: 1024px) {
+  section[aria-labelledby='hero-title'] {
+    text-shadow:
+      0 1px 2px #000,
+      0 0 12px #000;
+  }
+  section[aria-labelledby='hero-title'] .btn {
+    text-shadow: none;
+  }
+}
+
+/* Décor marocain, affiché sans filtre */
 .hero-atmosphere img {
-  opacity: 0.6;
+  object-position: center;
 }
-.hero-atmosphere::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(60% 55% at 72% 38%, rgb(197 163 106 / 0.2), transparent 70%),
-    linear-gradient(to right, #14110e 8%, rgb(20 17 14 / 0.55) 55%, rgb(20 17 14 / 0.35)),
-    linear-gradient(to top, #14110e, transparent 45%);
+/* Sur mobile, le bas de la photo se fond dans le fond sombre, sous le sac. */
+@media (max-width: 1023px) {
+  .hero-atmosphere img {
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
 }
 .hero-enter {
   animation: hero-enter 0.6s ease-out both;
@@ -309,6 +406,14 @@ html[data-splash] body {
   .splash-tag {
     animation-duration: 0.6s;
     animation-delay: 1s;
+  }
+}
+/* Animations réduites : le logo s'affiche sans mouvement. */
+@media (prefers-reduced-motion: reduce) {
+  .splash-name span,
+  .splash-line,
+  .splash-tag {
+    animation: none;
   }
 }
 @keyframes splash-out {

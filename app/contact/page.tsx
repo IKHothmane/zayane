@@ -1,5 +1,5 @@
 import Page from '@/components/ui/Page'
-import { business } from '@/lib/config'
+import { business, whatsappUrl } from '@/lib/config'
 import { pageMetadata } from '@/lib/seo'
 
 export const metadata = pageMetadata('Contact', 'Contacter le service client ZAYANE.', '/contact')
@@ -8,6 +8,12 @@ export default function Contact() {
   const { contactEmail, contactPhone, whatsapp } = business
   return (
     <Page title="Contact">
+      {business.legalName && <p>{business.legalName}</p>}
+      {business.address && (
+        <p>
+          {business.address.street}, {business.address.postalCode} {business.address.city}, Maroc
+        </p>
+      )}
       {contactEmail && (
         <p>
           Email :{' '}
@@ -26,13 +32,13 @@ export default function Contact() {
       )}
       {whatsapp && (
         <p>
-          <a className="underline" href={`https://wa.me/${whatsapp}`}>
+          <a className="underline" href={whatsappUrl()}>
             WhatsApp
           </a>
         </p>
       )}
       {!contactEmail && !contactPhone && !whatsapp && (
-        <p>Nos coordonnées seront publiées très prochainement.</p>
+        <p>Les coordonnées du service client sont en cours de confirmation.</p>
       )}
     </Page>
   )

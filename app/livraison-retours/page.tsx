@@ -1,6 +1,8 @@
 import Page from '@/components/ui/Page'
+import Link from 'next/link'
 import { delivery, payment, returns } from '@/lib/faq'
 import { pageMetadata } from '@/lib/seo'
+import { returnPath } from '@/lib/merchant'
 
 export const metadata = pageMetadata(
   'Livraison et retours',
@@ -19,6 +21,10 @@ export default function Delivery() {
             <p>{f.a}</p>
           </section>
         ))}
+      <p>
+        <Link href={returnPath}>Politique de remboursement</Link> ·{' '}
+        <Link href="/contact">Contacter ZAYANE</Link>
+      </p>
     </Page>
   )
 }

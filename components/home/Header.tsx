@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { navigation } from '@/lib/navigation'
 import { Search } from 'lucide-react'
-import { CountLink, MobileMenu } from '../ui/HeaderClient'
+import { CartLink, MobileMenu } from '../ui/HeaderClient'
 import HeaderShell from '../ui/HeaderShell'
 
 export default function Header() {
@@ -27,10 +27,8 @@ export default function Header() {
         <Link href="/recherche" className="icon-btn" aria-label="Rechercher un produit">
           <Search size={22} strokeWidth={1.25} aria-hidden="true" />
         </Link>
-        <div className="hidden sm:flex">
-          <CountLink type="favorites" />
-        </div>
-        <CountLink type="cart" />
+        <div className="hidden sm:flex"></div>
+        <CartLink />
       </div>
     </HeaderShell>
   )

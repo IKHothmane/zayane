@@ -1,21 +1,17 @@
 'use client'
-import dynamic from 'next/dynamic'
 import Image from 'next/image'
-import Link from 'next/link'
 import { useCallback, useMemo, useState } from 'react'
 import { Check } from 'lucide-react'
+import { useAutoplay } from '@/hooks/use-autoplay'
 import { useHeroAnimation } from '@/hooks/use-hero-animation'
-import { usePointerParallax } from '@/hooks/use-pointer-parallax'
 import { formatPrice } from '@/lib/catalogue'
-import { AddToCart } from './CartButtons'
+import { OrderButton } from './CartButtons'
 
 const frames = {
   cutout: 'w-full',
   wide: 'hero-fade-wide w-full',
   square: 'hero-fade-square mx-auto aspect-square',
 }
-
-const Light = dynamic(() => import('./zayane-hero-light'), { ssr: false })
 
 export type HeroProduct = {
   slug: string
@@ -38,12 +34,26 @@ export default function ZayaneProductSelector({ products }: { products: HeroProd
   const find = useCallback((s: string | null) => products.find((p) => p.slug === s), [products])
   const product = useMemo(() => find(slug) ?? products[0], [find, slug, products])
   const under = find(previous)
-  const { ref, rich, inView } = useHeroAnimation()
-  const { pointer, onPointerMove, onPointerLeave } = usePointerParallax(rich)
-  const select = useCallback(
+  const { ref } = useHeroAnimation()
+  const show = useCallback(
     (next: string) => setSelection((s) => (s.slug === next ? s : { slug: next, previous: s.slug })),
     [],
   )
+  const showNext = useCallback(
+    () =>
+      setSelection((s) => {
+        const index = products.findIndex((p) => p.slug === s.slug)
+        return { slug: products[(index + 1) % products.length].slug, previous: s.slug }
+      }),
+    [products],
+  )
+  const { running, setStopped, setHold } = useAutoplay(ref, showNext)
+  const upcoming = products[(products.indexOf(product) + 1) % products.length]
+  // Choisir un modèle arrête le défilement : le client garde la main.
+  const select = (next: string) => {
+    setStopped(true)
+    show(next)
+  }
 
   // Les bords de la photo se fondent dans le décor : aucun cadre visible.
   const visual = (p: HeroProduct) =>
@@ -56,26 +66,37 @@ export default function ZayaneProductSelector({ products }: { products: HeroProd
           sizes="(min-width: 1024px) 52vw, calc(100vw - 2rem)"
           loading={p.slug === products[0].slug ? 'eager' : 'lazy'}
           fetchPriority={p.slug === products[0].slug ? 'high' : 'auto'}
-          className={
-            p.shape === 'cutout' ? 'hero-cutout object-contain object-bottom' : 'object-cover'
-          }
+          className={p.shape === 'cutout' ? 'object-contain object-bottom' : 'object-cover'}
           style={{ objectPosition: p.position }}
         />
       </div>
     )
 
   return (
-    <div ref={ref} className="min-w-0">
-      <div
-        className="relative mx-auto aspect-[4/3] w-full max-w-2xl lg:aspect-[3/2] lg:w-[clamp(28rem,calc((100svh-27rem)*1.5),100%)] lg:max-w-full"
-        onPointerMove={onPointerMove}
-        onPointerLeave={onPointerLeave}
-      >
+    <div
+      ref={ref}
+      className="min-w-0"
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
+      onPointerLeave={() => setHold(false)}
+      onFocus={() => setHold(true)}
+      onBlur={() => setHold(false)}
+    >
+      <div className="relative mx-auto aspect-[4/3] w-full max-w-2xl lg:aspect-[3/2] lg:w-[clamp(28rem,calc((100svh-27rem)*1.5),100%)] lg:max-w-full">
         <div
           aria-hidden="true"
           className="absolute inset-x-[12%] -bottom-2 h-8 rounded-[50%] bg-black/80 blur-2xl"
         />
         <div className="hero-depth absolute inset-0">
+          {/* Précharge le sac suivant pour que la transition soit immédiate. */}
+          {running && (
+            <div
+              key={`next-${upcoming.slug}`}
+              aria-hidden="true"
+              className="invisible absolute inset-0"
+            >
+              {visual(upcoming)}
+            </div>
+          )}
           {under && (
             <div key={under.slug} aria-hidden="true" className="hero-leave absolute inset-0">
               {visual(under)}
@@ -85,7 +106,6 @@ export default function ZayaneProductSelector({ products }: { products: HeroProd
             {visual(product)}
           </div>
         </div>
-        {rich && inView && <Light pointer={pointer} />}
       </div>
 
       <div
@@ -106,35 +126,31 @@ export default function ZayaneProductSelector({ products }: { products: HeroProd
         ))}
       </div>
 
-      <div aria-live="polite" className="mx-auto mt-5 max-w-2xl">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <p className="font-serif text-3xl">{product.name}</p>
-          <p className="text-xl text-[#C5A36A]">{formatPrice(product.price)}</p>
-        </div>
-        <p className="mt-2 text-sm text-[#F5EFE6]/80 sm:min-h-12">{product.description}</p>
-        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          {product.features.map((f) => (
-            <li key={f} className="flex items-center gap-2">
-              <Check size={16} strokeWidth={1.25} aria-hidden="true" />
-              {f}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-4 flex flex-col gap-x-4 sm:flex-row sm:items-start">
-          <div>
-            <AddToCart
-              key={product.slug}
-              slug={product.slug}
-              className="w-full !bg-[#F5EFE6] !text-[#14110E] hover:!bg-[#C5A36A]"
+      <div aria-live={running ? 'off' : 'polite'} className="mx-auto mt-5 grid max-w-2xl">
+        {products.map((p) => (
+          <div
+            key={p.slug}
+            className={`col-start-1 row-start-1 min-w-0 ${p.slug === product.slug ? '' : 'invisible'}`}
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+              <p className="font-serif text-3xl">{p.name}</p>
+              <p className="text-xl text-[#C5A36A]">{formatPrice(p.price)}</p>
+            </div>
+            <p className="mt-2 text-sm text-[#F5EFE6]/80 sm:min-h-12">{p.description}</p>
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              {p.features.map((f) => (
+                <li key={f} className="flex items-center gap-2">
+                  <Check size={16} strokeWidth={1.25} aria-hidden="true" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <OrderButton
+              slug={p.slug}
+              className="mt-4 w-full !bg-[#F5EFE6] !text-[#14110E] hover:!bg-[#C5A36A] sm:w-auto sm:min-w-56"
             />
           </div>
-          <Link
-            href={`/collection/${product.slug}`}
-            className="flex min-h-12 items-center justify-center text-sm underline"
-          >
-            Voir la fiche produit
-          </Link>
-        </div>
+        ))}
       </div>
     </div>
   )

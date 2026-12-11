@@ -3,9 +3,11 @@ import { Cormorant_Garamond, Inter } from 'next/font/google'
 import AnnouncementBar from '@/components/home/AnnouncementBar'
 import Footer from '@/components/home/Footer'
 import Header from '@/components/home/Header'
+import OrderDialog from '@/components/order/OrderDialog'
 import JsonLd from '@/components/JsonLd'
 import ZayaneSplashScreen from '@/components/ui/zayane-splash-screen'
-import { brand, description, shareImage, site } from '@/lib/seo'
+import { brand, description, homeTitle, shareImage, site } from '@/lib/seo'
+import { organization } from '@/lib/merchant'
 import './globals.css'
 
 const serif = Cormorant_Garamond({
@@ -17,7 +19,7 @@ const sans = Inter({ subsets: ['latin'], variable: '--font-inter' })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: 'Sac de voyage en cuir au Maroc | ZAYANE', template: '%s | ZAYANE' },
+  title: { default: `${homeTitle} | ${brand}`, template: '%s | ZAYANE' },
   description,
   openGraph: { type: 'website', locale: 'fr_MA', siteName: brand, images: [shareImage] },
   twitter: { card: 'summary_large_image', images: [shareImage] },
@@ -44,21 +46,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a href="#contenu" className="btn sr-only focus:not-sr-only focus:!absolute focus:z-50">
           Aller au contenu
         </a>
-        <JsonLd
-          data={{
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            '@id': `${site}/#organization`,
-            name: brand,
-            url: site,
-            logo: `${site}/logo.png`,
-            description,
-          }}
-        />
+        <JsonLd data={{ ...organization(), description }} />
         <AnnouncementBar />
         <Header />
         <main id="contenu">{children}</main>
         <Footer />
+        <OrderDialog />
       </body>
     </html>
   )

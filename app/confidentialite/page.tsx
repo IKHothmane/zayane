@@ -1,20 +1,42 @@
-import Pending from '@/components/ui/Pending'
+import Link from 'next/link'
+import Page from '@/components/ui/Page'
+import { business } from '@/lib/config'
+import { pageMetadata } from '@/lib/seo'
 
+const title = 'Politique de confidentialité'
 export const metadata = {
-  title: 'Politique de confidentialité',
+  ...pageMetadata(
+    title,
+    'Données utilisées pour les commandes, la newsletter et le panier.',
+    '/confidentialite',
+  ),
   robots: { index: false, follow: true },
 }
 
-export default function Legal() {
+export default function Privacy() {
   return (
-    <Pending
-      title="Politique de confidentialité"
-      items={[
-        'Données collectées (commandes, newsletter)',
-        'Finalités et durée de conservation',
-        'Vos droits (loi marocaine 09-08)',
-        'Contact pour les demandes',
-      ]}
-    />
+    <Page title={title}>
+      {business.legalName && <p>Éditeur : {business.legalName}</p>}
+      <h2>Demandes de commande</h2>
+      <p>
+        Pour traiter votre demande et vous recontacter, ZAYANE enregistre votre nom, votre
+        téléphone, votre ville, votre adresse et les articles demandés.
+      </p>
+      <h2>Newsletter</h2>
+      <p>
+        Si vous vous inscrivez et donnez votre accord, votre adresse email et la date de votre
+        consentement sont enregistrées.
+      </p>
+      <h2>Panier</h2>
+      <p>
+        Le panier est enregistré localement dans votre navigateur pour rester
+        accessibles pendant votre navigation.
+      </p>
+      <h2>Demandes relatives aux données</h2>
+      <p>
+        <Link href="/contact">Contacter ZAYANE</Link> pour une demande relative à vos données ou à
+        la newsletter.
+      </p>
+    </Page>
   )
 }
