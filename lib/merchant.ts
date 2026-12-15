@@ -67,6 +67,7 @@ export function organization() {
     '@type': 'OnlineStore',
     '@id': organizationId,
     name: brand,
+    alternateName: ['Zayane', 'ZAYANE Cuir'],
     legalName: legalName ?? undefined,
     url: site,
     logo: site + '/logo.png',

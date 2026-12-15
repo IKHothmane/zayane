@@ -21,7 +21,7 @@ export type Product = {
 
 export const products: Product[] = [
   {
-    slug: 'heritage',
+    slug: 'sac-voyage-cuir-vintage',
     model: 'ZAYANE Vintage',
     seoTitle: 'Sac de voyage homme en cuir de vache vintage',
     material: 'Cuir véritable de vache',
@@ -49,7 +49,7 @@ export const products: Product[] = [
       'Sac de voyage pour homme en cuir véritable de vache, au style vintage intemporel. Poignées renforcées, bandoulière réglable et amovible.',
   },
   {
-    slug: 'black-edition',
+    slug: 'sac-voyage-cuir-heritage',
     model: 'ZAYANE Heritage',
     seoTitle: 'Sac de voyage en cuir de vache et tissage marocain',
     material: 'Cuir véritable de vache et tissage marocain',
@@ -76,7 +76,7 @@ export const products: Product[] = [
       'Sac de voyage en cuir véritable de vache associé à un tissage traditionnel marocain aux motifs géométriques rouges.',
   },
   {
-    slug: 'atlas',
+    slug: 'sac-voyage-cuir-atlas',
     model: 'ZAYANE Atlas',
     seoTitle: 'Sac de voyage en cuir de vache et tissage marocain amazigh',
     material: 'Cuir de vache véritable et tissu marocain',
@@ -104,7 +104,7 @@ export const products: Product[] = [
       'Sac de voyage en cuir de vache véritable et tissage traditionnel marocain aux motifs amazighs multicolores.',
   },
   {
-    slug: 'travel-sport',
+    slug: 'sac-voyage-cuir-cognac',
     model: 'ZAYANE Cognac',
     seoTitle: 'Sac de voyage homme en cuir de chèvre cognac',
     material: 'Cuir véritable de chèvre',

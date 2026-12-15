@@ -5,8 +5,10 @@ export const site =
   (process.env.NODE_ENV === 'production' ? 'https://zayane.ma' : 'http://localhost:3000')
 export const brand = 'ZAYANE'
 export const homeTitle = 'Sac de voyage en cuir au Maroc'
+/** Titre complet de l'accueil : la marque y figure (le modèle « %s | ZAYANE » ne s'applique pas à la page racine). */
+export const homeFullTitle = 'ZAYANE | Sacs de voyage en cuir au Maroc'
 export const description =
-  'Découvrez les sacs de voyage en cuir ZAYANE au Maroc : cognac, noir texturé ou avec compartiment chaussures. Prix en MAD et paiement à la livraison.'
+  'Sacs de voyage en cuir véritable ZAYANE au Maroc : Vintage en cuir de vache, Heritage et Atlas à tissage marocain, Cognac en cuir de chèvre. Dès 880 DH, livraison gratuite et paiement à la livraison.'
 
 export const shareImage = {
   url: '/images/home/og-home.webp',

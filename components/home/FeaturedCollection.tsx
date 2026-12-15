@@ -8,10 +8,10 @@ import CollectionLamp, { CollectionLighting } from './CollectionLamp'
 import styles from './home.module.css'
 
 const backdrops: Record<string, string> = {
-  heritage: 'fond-vintage-sans-lampe.webp',
-  'black-edition': 'fond-cognac-sans-lampe.webp',
-  'travel-sport': 'fond-heritage.webp',
-  atlas: 'fond-cognac-sans-lampe.webp',
+  'sac-voyage-cuir-vintage': 'fond-vintage-sans-lampe.webp',
+  'sac-voyage-cuir-heritage': 'fond-cognac-sans-lampe.webp',
+  'sac-voyage-cuir-cognac': 'fond-heritage.webp',
+  'sac-voyage-cuir-atlas': 'fond-cognac-sans-lampe.webp',
 }
 
 export default function FeaturedCollection() {

@@ -28,6 +28,19 @@ const config = {
     minimumCacheTTL: 31536000,
   },
   env: { HOME_IMAGES: homeImages.join(',') },
+  // Anciennes adresses des fiches (encore indexées par Google avec l'ancien contenu) : redirection 301.
+  async redirects() {
+    return [
+      ['heritage', 'sac-voyage-cuir-vintage'],
+      ['black-edition', 'sac-voyage-cuir-heritage'],
+      ['atlas', 'sac-voyage-cuir-atlas'],
+      ['travel-sport', 'sac-voyage-cuir-cognac'],
+    ].map(([from, to]) => ({
+      source: `/collection/${from}`,
+      destination: `/collection/${to}`,
+      permanent: true,
+    }))
+  },
 }
 
 export default config

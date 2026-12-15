@@ -1,10 +1,27 @@
+import { after } from 'next/server'
 import { products } from '@/lib/catalogue'
 import { sendOrderEmail } from '@/lib/mail'
 import { sendOrderWhatsApp } from '@/lib/whatsapp'
 import { sendOrder, sheetConfigured } from '@/lib/sheet'
 import { addressPattern, limits, namePattern } from '@/lib/order-limits'
 
+// Limite en mémoire, par instance : 3 commandes par 10 minutes et par IP. Chaque commande déclenche un
+// e-mail et un message WhatsApp payant : sans limite, un robot peut vider le crédit Kapso ou spammer des numéros.
+const attempts = new Map<string, number[]>()
+function limited(key: string) {
+  const now = Date.now()
+  if (attempts.size > 5000) attempts.clear()
+  const recent = (attempts.get(key) ?? []).filter((t) => now - t < 600_000)
+  recent.push(now)
+  attempts.set(key, recent)
+  return recent.length > 3
+}
+
 export async function POST(req: Request) {
+  const ip =
+    req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local'
+  if (limited(ip))
+    return Response.json({ error: 'Trop de commandes. Réessayez dans quelques minutes.' }, { status: 429 })
   try {
     const raw = await req.text()
     if (raw.length > 12000) return Response.json({ error: 'Requête trop longue' }, { status: 413 })
@@ -46,10 +63,11 @@ export async function POST(req: Request) {
       total,
     }
     await sendOrder(order)
-    // E-mail aux responsables (Resend) : un échec n'annule pas la commande déjà enregistrée.
-    await sendOrderEmail(order)
-    // WhatsApp au client (modèle avec boutons Confirmer / Annuler) : même principe, sans bloquer la commande.
-    await sendOrderWhatsApp(order)
+    // E-mail (Resend) et WhatsApp client : envoyés APRÈS la réponse, en parallèle, pour ne pas faire attendre le client.
+    // Un échec n'annule pas la commande déjà enregistrée.
+    after(async () => {
+      await Promise.allSettled([sendOrderEmail(order), sendOrderWhatsApp(order)])
+    })
     return Response.json({ id, total }, { status: 201 })
   } catch (e) {
     console.error('[commandes]', e)

@@ -6,7 +6,7 @@ import Header from '@/components/home/Header'
 import OrderDialog from '@/components/order/OrderDialog'
 import JsonLd from '@/components/JsonLd'
 import ZayaneSplashScreen from '@/components/ui/zayane-splash-screen'
-import { brand, description, homeTitle, shareImage, site } from '@/lib/seo'
+import { brand, description, homeFullTitle, shareImage, site } from '@/lib/seo'
 import { organization } from '@/lib/merchant'
 import PwaRegister from '@/components/ui/PwaRegister'
 import '../globals.css'
@@ -20,7 +20,7 @@ const sans = Inter({ subsets: ['latin'], variable: '--font-inter' })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: `${homeTitle} | ${brand}`, template: '%s | ZAYANE' },
+  title: { default: homeFullTitle, template: '%s | ZAYANE' },
   description,
   openGraph: { type: 'website', locale: 'fr_MA', siteName: brand, images: [shareImage] },
   twitter: { card: 'summary_large_image', images: [shareImage] },

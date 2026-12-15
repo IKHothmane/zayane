@@ -11,10 +11,11 @@ import Reviews from '@/components/home/Reviews'
 import TrustBar from '@/components/home/TrustBar'
 import JsonLd from '@/components/JsonLd'
 import ZayaneHero from '@/components/ui/zayane-hero'
-import { brand, description, homeTitle, pageMetadata, site } from '@/lib/seo'
+import { brand, description, homeFullTitle, pageMetadata, site } from '@/lib/seo'
 import styles from '@/components/home/home.module.css'
 
-export const metadata: Metadata = pageMetadata(homeTitle, description, '/')
+const base = pageMetadata(homeFullTitle, description, '/')
+export const metadata: Metadata = { ...base, title: { absolute: homeFullTitle } }
 
 export default function Home() {
   return (
@@ -24,6 +25,7 @@ export default function Home() {
           '@context': 'https://schema.org',
           '@type': 'WebSite',
           name: brand,
+          alternateName: ['Zayane', 'ZAYANE Cuir', 'Zayane Maroc'],
           url: site,
           description,
           inLanguage: 'fr-MA',

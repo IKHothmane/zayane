@@ -12,26 +12,26 @@ import ZayaneProductSelector, { type HeroProduct } from './zayane-product-select
 type Source = { file: string; shape: 'wide' | 'square' | 'cutout'; position?: string }
 
 const visuals: Record<string, { sources: Source[]; features: string[] }> = {
-  heritage: {
+  'sac-voyage-cuir-vintage': {
     sources: [
       { file: 'vintage/sac.webp', shape: 'cutout' },
       { file: 'hero-desktop.webp', shape: 'wide', position: '78% center' },
     ],
     features: ['Coloris brun vintage', 'Motifs géométriques marocains'],
   },
-  'black-edition': {
+  'sac-voyage-cuir-heritage': {
     sources: [
       { file: 'heritage/sac.webp', shape: 'cutout' },
     ],
     features: ['Cuir marron', 'Panneau marocain rouge'],
   },
-  atlas: {
+  'sac-voyage-cuir-atlas': {
     sources: [
       { file: 'atlas/sac.webp', shape: 'cutout' },
     ],
     features: ['Cuir de vache et tissage marocain', 'Motifs amazighs multicolores'],
   },
-  'travel-sport': {
+  'sac-voyage-cuir-cognac': {
     sources: [
       { file: 'cognac/sac.webp', shape: 'cutout' },
     ],
@@ -62,10 +62,10 @@ export default function ZayaneHero() {
 
   // Un fond par modèle : le fond du modèle affiché apparaît en fondu (voir zayane-product-selector).
   const backdrops: Record<string, string> = {
-    heritage: 'fond-vintage-sans-lampe.webp',
-    'black-edition': 'fond-cognac-sans-lampe.webp',
-    'travel-sport': 'fond-heritage.webp',
-    atlas: 'fond-cognac-sans-lampe.webp',
+    'sac-voyage-cuir-vintage': 'fond-vintage-sans-lampe.webp',
+    'sac-voyage-cuir-heritage': 'fond-cognac-sans-lampe.webp',
+    'sac-voyage-cuir-cognac': 'fond-heritage.webp',
+    'sac-voyage-cuir-atlas': 'fond-cognac-sans-lampe.webp',
   }
   // Une couche par image distincte (plusieurs modèles peuvent partager le même fond).
   const layers: { src: string; slugs: string[] }[] = []

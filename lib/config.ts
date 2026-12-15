@@ -37,10 +37,10 @@ export const business = {
   },
   returns: null as ReturnPolicy | null,
   commerce: {
-    heritage: null,
-    'black-edition': null,
-    'travel-sport': null,
-    atlas: null,
+    'sac-voyage-cuir-vintage': null,
+    'sac-voyage-cuir-heritage': null,
+    'sac-voyage-cuir-cognac': null,
+    'sac-voyage-cuir-atlas': null,
   } as Record<string, ProductCommerce | null>,
   social: {
     Instagram: 'https://www.instagram.com/zayanecuir' as string | null,

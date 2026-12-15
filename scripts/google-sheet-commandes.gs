@@ -8,6 +8,7 @@
  *    et le déclencheur qui colore la ligne quand on change le statut.
  * 4. Déployer > Nouveau déploiement > Application Web : exécuter en tant que « Moi »,
  *    accès « Tout le monde ». Copier l'URL /exec dans SHEETS_WEBHOOK_URL.
+ * Les nouvelles commandes sont mises en forme (couleur, statuts) dans la minute qui suit, par le déclencheur `formater`.
  * Après toute modification du script : Déployer > Gérer les déploiements > Modifier > Nouvelle version.
  */
 const SECRET = 'zayane26' // = mot de passe de /zayane ; ne jamais laisser vide
@@ -38,6 +39,24 @@ function installer() {
   sh.setColumnWidth(7, 320)
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t))
   ScriptApp.newTrigger('surModification').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create()
+  // Mise en forme des nouvelles commandes « derrière » : le site n'attend que l'insertion de la ligne.
+  ScriptApp.newTrigger('formater').timeBased().everyMinutes(1).create()
+}
+
+/** Mise en forme des dernières commandes (couleur, liste des statuts, retour à la ligne). Exécutée par le déclencheur. */
+function formater() {
+  const props = PropertiesService.getScriptProperties()
+  if (!props.getProperty('aFormater')) return
+  props.deleteProperty('aFormater')
+  const sh = sheet_()
+  const n = Math.min(sh.getLastRow() - 1, 20)
+  if (n < 1) return
+  const rule = SpreadsheetApp.newDataValidation().requireValueInList(Object.keys(STATUTS), true).setAllowInvalid(false).build()
+  sh.getRange(2, 1, n, HEADERS.length).setVerticalAlignment('top')
+  sh.getRange(2, 7, n, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP)
+  sh.getRange(2, STATUT_COL, n, 1).clearDataValidations().setDataValidation(rule)
+  const statuts = sh.getRange(2, STATUT_COL, n, 1).getValues()
+  for (let i = 0; i < n; i++) sh.getRange(2 + i, 1, 1, HEADERS.length).setBackground(STATUTS[statuts[i][0]] || null)
 }
 
 /** Colore toute la ligne selon le statut. */
@@ -97,17 +116,12 @@ function doPost(e) {
     const produits = d.items.map((i) => i.qty + ' × ' + i.produit + ' (' + i.prix + ' DH)').join('\n')
     const qte = d.items.reduce((s, i) => s + i.qty, 0)
     const date = Utilities.formatDate(new Date(d.date), 'Africa/Casablanca', 'dd/MM/yyyy HH:mm')
-    // La commande la plus récente en premier : insertion juste sous l'en-tête.
+    // La commande la plus récente en premier : insertion juste sous l'en-tête. Rien d'autre ici (rapidité) :
+    // la mise en forme est faite ensuite par `formater`. L'apostrophe force le texte (garde le 0 du téléphone, bloque les formules).
+    const t = (v) => "'" + String(v)
     sh.insertRowBefore(2)
-    sh.getRange(2, 1, 1, HEADERS.length).clearDataValidations() // la ligne insérée hérite d'anciennes règles
-    sh.getRange(2, 1, 1, 6).setNumberFormat('@') // texte : garde le 0 du téléphone
-    sh.getRange(2, 1, 1, HEADERS.length).setValues([[date, d.id, 'Nouvelle', d.name, d.phone, d.address, produits, qte, d.total]])
-    sh.getRange(2, 1, 1, HEADERS.length).setVerticalAlignment('top')
-    sh.getRange(2, 7).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP)
-    sh.getRange(2, STATUT_COL).setDataValidation(
-      SpreadsheetApp.newDataValidation().requireValueInList(Object.keys(STATUTS), true).setAllowInvalid(false).build(),
-    )
-    colorer_(sh, 2)
+    sh.getRange(2, 1, 1, HEADERS.length).setValues([[t(date), t(d.id), 'Nouvelle', t(d.name), t(d.phone), t(d.address), produits, qte, d.total]])
+    PropertiesService.getScriptProperties().setProperty('aFormater', '1')
     return json_({ ok: true })
   } catch (err) {
     return json_({ ok: false, error: String(err) })
