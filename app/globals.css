@@ -441,6 +441,10 @@ body:has(.order-dialog[open]) {
 .hero-bg[data-on] {
   opacity: 1;
 }
+/* Fonds des autres modèles : non chargés (display:none + lazy) jusqu'à ce que la page soit prête. */
+section:not(.hero-ready) .hero-bg:not([data-on]) {
+  display: none;
+}
 /* Sur mobile, le bas de la photo se fond dans le fond sombre, sous le sac. */
 @media (max-width: 1023px) {
   .hero-atmosphere img {

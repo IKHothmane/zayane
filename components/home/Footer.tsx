@@ -54,7 +54,7 @@ export default function Footer() {
           )}
           {business.contactPhone && (
             <p>
-              <a className="text-sm underline" href={`tel:${business.contactPhone}`}>
+              <a className="text-sm underline" href={`tel:${business.contactPhone.replace(/[^+\d]/g, '')}`}>
                 {business.contactPhone}
               </a>
             </p>

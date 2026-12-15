@@ -19,7 +19,14 @@ const homeImages = ['home', 'produits'].flatMap((dir) =>
 
 /** @type {import('next').NextConfig} */
 const config = {
-  images: { formats: ['image/avif', 'image/webp'] },
+  // Dossier de build alternatif (ex. NEXT_DIST_DIR=.next-perf) pour tester sans toucher au serveur de dev.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    // q=60 pour les fonds photographiques ; q=75 (défaut) pour les sacs. Les noms de fichiers changent à chaque nouvelle photo.
+    qualities: [60, 75],
+    minimumCacheTTL: 31536000,
+  },
   env: { HOME_IMAGES: homeImages.join(',') },
 }
 

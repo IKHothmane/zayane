@@ -8,6 +8,12 @@
   isolation: isolate;
   background: linear-gradient(#35261c 0 76%, #4a3526 76%, #24180f);
 }
+.backdrop {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
 .product::before {
   position: absolute;
   z-index: -1;

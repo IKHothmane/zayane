@@ -1,8 +1,10 @@
 'use client'
 import { X } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { ORDER_EVENT } from '@/lib/store'
-import OrderForm from './OrderForm'
+// Le formulaire (et son code) n'est téléchargé qu'à la première ouverture de la fenêtre.
+const OrderForm = dynamic(() => import('./OrderForm'))
 
 export default function OrderDialog() {
   const ref = useRef<HTMLDialogElement>(null)

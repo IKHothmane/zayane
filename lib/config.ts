@@ -24,8 +24,8 @@ export const business = {
   legalName: null as string | null,
   legalIdentifiers: null as string | null,
   address: null as Address | null,
-  contactEmail: null as string | null,
-  contactPhone: null as string | null,
+  contactEmail: 'zayanecuir@gmail.com' as string | null,
+  contactPhone: '+212 691-567246' as string | null,
   whatsapp: null as string | null,
   country: 'MA',
   currency: 'MAD',
@@ -43,8 +43,8 @@ export const business = {
     atlas: null,
   } as Record<string, ProductCommerce | null>,
   social: {
-    Instagram: null as string | null,
-    Facebook: null as string | null,
+    Instagram: 'https://www.instagram.com/zayanecuir' as string | null,
+    Facebook: 'https://www.facebook.com/share/1KzwyHDy4U/' as string | null,
     TikTok: null as string | null,
   },
 }

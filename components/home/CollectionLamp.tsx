@@ -45,18 +45,18 @@ export default function CollectionLamp({
   background?: string
 }) {
   return (
-    <div
-      className={styles.product}
-      style={
-        background
-          ? {
-              backgroundImage: `url("${background}")`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }
-          : undefined
-      }
-    >
+    <div className={styles.product}>
+      {background && (
+        // Fond optimisé et chargé à la demande (et non plus un background CSS de taille d'origine).
+        <Image
+          src={background}
+          alt=""
+          fill
+          quality={60}
+          sizes="(min-width: 1200px) 25vw, (min-width: 660px) 46vw, 92vw"
+          className={styles.backdrop}
+        />
+      )}
       {children}
       <div className={styles.fixture}>
         <Image

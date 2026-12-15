@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: { default: 'Administration', template: '%s | ZAYANE Admin' },
   robots: { index: false, follow: false },
   applicationName: 'ZAYANE Admin',
+  manifest: '/zayane/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'ZAYANE Admin', statusBarStyle: 'black-translucent' },
   icons: { apple: '/icons/apple-touch-icon.png' },
 }

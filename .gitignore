@@ -8,3 +8,4 @@ node_modules
 
 # réglages locaux de /zayane et des commandes (jamais commité)
 .zayane-local
+.next-perf*

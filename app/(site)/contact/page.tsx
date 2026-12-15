@@ -25,7 +25,7 @@ export default function Contact() {
       {contactPhone && (
         <p>
           Téléphone :{' '}
-          <a className="underline" href={`tel:${contactPhone}`}>
+          <a className="underline" href={`tel:${contactPhone.replace(/[^+\d]/g, '')}`}>
             {contactPhone}
           </a>
         </p>

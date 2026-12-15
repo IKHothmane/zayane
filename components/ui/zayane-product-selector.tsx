@@ -1,5 +1,5 @@
 'use client'
-import Image from 'next/image'
+import Image, { getImageProps } from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { useAutoplay } from '@/hooks/use-autoplay'
@@ -52,9 +52,44 @@ export default function ZayaneProductSelector({ products }: { products: HeroProd
   // Affiche le fond du modèle courant derrière le hero.
   useEffect(() => {
     ref.current?.closest('section')?.querySelectorAll<HTMLElement>('.hero-bg').forEach((el) => {
-      el.toggleAttribute('data-on', el.dataset.for === product.slug)
+      el.toggleAttribute('data-on', (el.dataset.for ?? '').split(' ').includes(product.slug))
     })
   }, [product.slug, ref])
+  // Les fonds des autres modèles ne se chargent qu'une fois la page affichée, pour ne pas ralentir le premier.
+  useEffect(() => {
+    const section = ref.current?.closest('section')
+    if (!section) return
+    const ready = () => section.classList.add('hero-ready')
+    // Pendant l'introduction : les autres modèles se chargent, mais seulement une fois la page
+    // (et donc l'image LCP) chargée, pour ne rien lui prendre en bande passante.
+    if (document.documentElement.hasAttribute('data-splash')) {
+      const warm = () => {
+        ready()
+        products.slice(1).forEach((p) => {
+          if (!p.image) return
+          const { props } = getImageProps({
+            src: p.image,
+            alt: '',
+            fill: true,
+            sizes: '(min-width: 1024px) 52vw, calc(100vw - 2rem)',
+          })
+          const img = new window.Image()
+          img.sizes = props.sizes ?? ''
+          if (props.srcSet) img.srcset = props.srcSet
+          img.src = props.src
+        })
+      }
+      if (document.readyState === 'complete') warm()
+      else window.addEventListener('load', warm, { once: true })
+      return () => window.removeEventListener('load', warm)
+    }
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(ready, { timeout: 3000 })
+      return () => cancelIdleCallback(id)
+    }
+    const id = setTimeout(ready, 1500)
+    return () => clearTimeout(id)
+  }, [ref, products])
   const upcoming = products[(products.indexOf(product) + 1) % products.length]
   // Choisir un modèle arrête le défilement : le client garde la main.
   const select = (next: string) => {

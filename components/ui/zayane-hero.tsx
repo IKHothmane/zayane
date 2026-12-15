@@ -1,4 +1,5 @@
 import Image, { getImageProps } from 'next/image'
+import { preload } from 'react-dom'
 import Link from 'next/link'
 import JsonLd from '@/components/JsonLd'
 import { products } from '@/lib/catalogue'
@@ -13,29 +14,25 @@ type Source = { file: string; shape: 'wide' | 'square' | 'cutout'; position?: st
 const visuals: Record<string, { sources: Source[]; features: string[] }> = {
   heritage: {
     sources: [
-      { file: 'vintage/hero.webp', shape: 'cutout' },
-      { file: 'hero-desktop.webp', shape: 'wide', position: '78% center' },
       { file: 'vintage/sac.webp', shape: 'cutout' },
+      { file: 'hero-desktop.webp', shape: 'wide', position: '78% center' },
     ],
     features: ['Coloris brun vintage', 'Motifs géométriques marocains'],
   },
   'black-edition': {
     sources: [
-      { file: 'heritage/hero.webp', shape: 'cutout' },
       { file: 'heritage/sac.webp', shape: 'cutout' },
     ],
     features: ['Cuir marron', 'Panneau marocain rouge'],
   },
   atlas: {
     sources: [
-      { file: 'atlas/hero.webp', shape: 'cutout' },
       { file: 'atlas/sac.webp', shape: 'cutout' },
     ],
     features: ['Cuir de vache et tissage marocain', 'Motifs amazighs multicolores'],
   },
   'travel-sport': {
     sources: [
-      { file: 'cognac/hero.webp', shape: 'cutout' },
       { file: 'cognac/sac.webp', shape: 'cutout' },
     ],
     features: ['Coloris brun', 'Silhouette épurée'],
@@ -70,9 +67,36 @@ export default function ZayaneHero() {
     'travel-sport': 'fond-heritage.webp',
     atlas: 'fond-cognac-sans-lampe.webp',
   }
-  const backdropList = products
-    .map((p) => ({ slug: p.slug, src: image(backdrops[p.slug] ?? '') }))
-    .filter((b): b is { slug: string; src: string } => !!b.src)
+  // Une couche par image distincte (plusieurs modèles peuvent partager le même fond).
+  const layers: { src: string; slugs: string[] }[] = []
+  for (const p of products) {
+    const src = image(backdrops[p.slug] ?? '')
+    if (!src) continue
+    const layer = layers.find((l) => l.src === src)
+    if (layer) layer.slugs.push(p.slug)
+    else layers.push({ src, slugs: [p.slug] })
+  }
+  const backdropList = layers.map((l, i) => ({
+    ...l,
+    // Le fond affiché en premier est l'élément le plus grand de la page (LCP) : chargé en priorité.
+    props: getImageProps({
+      src: l.src,
+      alt: '',
+      fill: true,
+      sizes: '100vw',
+      quality: 60,
+      fetchPriority: i === 0 ? 'high' : 'low',
+    }).props,
+  }))
+  if (backdropList[0]) {
+    const { srcSet, sizes } = backdropList[0].props
+    preload(backdropList[0].props.src, {
+      as: 'image',
+      imageSrcSet: srcSet,
+      imageSizes: sizes,
+      fetchPriority: 'high',
+    })
+  }
 
   const decor = atmosphere
     ? getImageProps({ src: atmosphere, alt: '', fill: true, sizes: '100vw' }).props
@@ -118,13 +142,13 @@ export default function ZayaneHero() {
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[34rem] lg:bottom-0 lg:h-auto">
           {backdropList.map((b, i) => (
             <picture
-              key={b.slug}
-              data-for={b.slug}
+              key={b.src}
+              data-for={b.slugs.join(' ')}
               {...(i === 0 ? { 'data-on': '' } : {})}
               className="hero-atmosphere hero-bg absolute inset-0"
             >
               <img
-                {...getImageProps({ src: b.src, alt: '', fill: true, sizes: '100vw' }).props}
+                {...b.props}
                 alt=""
                 loading={i === 0 ? 'eager' : 'lazy'}
                 className="object-cover"
