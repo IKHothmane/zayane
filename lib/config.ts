@@ -30,17 +30,34 @@ export const business = {
   country: 'MA',
   currency: 'MAD',
   shipping: {
-    rates: [] as ShippingRate[],
+    rates: [{ label: 'Livraison gratuite', price: 0 }] as ShippingRate[],
     handlingDays: null as DayRange | null,
     transitDays: null as DayRange | null,
     freeFrom: null as number | null,
   },
   returns: null as ReturnPolicy | null,
   commerce: {
-    'sac-voyage-cuir-vintage': null,
-    'sac-voyage-cuir-heritage': null,
-    'sac-voyage-cuir-cognac': null,
-    'sac-voyage-cuir-atlas': null,
+    // À vérifier : mettre 'out_of_stock' pour un sac épuisé. Pas de code-barres (GTIN) : marque propre.
+    'sac-voyage-cuir-vintage': {
+      availability: 'in_stock',
+      condition: 'new',
+      identifiersExist: false,
+    },
+    'sac-voyage-cuir-heritage': {
+      availability: 'in_stock',
+      condition: 'new',
+      identifiersExist: false,
+    },
+    'sac-voyage-cuir-cognac': {
+      availability: 'in_stock',
+      condition: 'new',
+      identifiersExist: false,
+    },
+    'sac-voyage-cuir-atlas': {
+      availability: 'in_stock',
+      condition: 'new',
+      identifiersExist: false,
+    },
   } as Record<string, ProductCommerce | null>,
   social: {
     Instagram: 'https://www.instagram.com/zayanecuir' as string | null,

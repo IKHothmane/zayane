@@ -1,6 +1,7 @@
 'use client'
 import { useMemo, useSyncExternalStore } from 'react'
 import { products } from './catalogue'
+import { trackCart } from './analytics'
 
 const CART = 'zayane-cart'
 const EVENT = 'zayane-store'
@@ -65,6 +66,7 @@ export function setQuantity(slug: string, qty: number) {
 
 export function addToCart(slug: string, quantity = 1) {
   if (!Number.isInteger(quantity) || quantity < 1) return
+  trackCart('add_to_cart', toCart({ [slug]: quantity }))
   setQuantity(slug, (toCart(parse(raw(CART)))[slug] || 0) + quantity)
 }
 
@@ -75,11 +77,13 @@ export function clearCart() {
 export const ORDER_EVENT = 'zayane-order'
 
 export function openOrder() {
+  trackCart('begin_checkout', toCart(parse(raw(CART))))
   window.dispatchEvent(new Event(ORDER_EVENT))
 }
 
 /** « Commander » : seul le sac choisi est coché dans la fenêtre de commande. */
 export function orderNow(slug: string, quantity = 1) {
   write(CART, toCart({ [slug]: quantity }))
+  trackCart('add_to_cart', toCart({ [slug]: quantity }))
   openOrder()
 }

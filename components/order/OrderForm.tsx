@@ -6,6 +6,7 @@ import { formatPrice, products } from '@/lib/catalogue'
 import { addressChars, limits, nameChars } from '@/lib/order-limits'
 import QuantityStepper from '../ui/QuantityStepper'
 import { clearCart, setQuantity, useCart } from '@/lib/store'
+import { trackCart } from '@/lib/analytics'
 
 const fields = [
   { name: 'name', label: 'Nom complet', autoComplete: 'name', type: 'text', min: 3 },
@@ -85,6 +86,12 @@ export default function OrderForm() {
           const j = await r.json()
           if (!r.ok) throw new Error(j.error)
           setOrderId(String(j.id))
+          // Commande en paiement à la livraison : comptée à l'envoi, avant la confirmation par téléphone.
+          trackCart('purchase', Object.fromEntries(items.map((p) => [p.slug, cart[p.slug]])), {
+            transaction_id: String(j.id),
+            shipping: 0,
+            payment_type: 'Paiement à la livraison',
+          })
           clearCart()
         } catch (e) {
           setMessage(e instanceof Error ? e.message : 'Erreur réseau')

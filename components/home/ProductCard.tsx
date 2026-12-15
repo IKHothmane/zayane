@@ -18,7 +18,7 @@ export default function ProductCard({ product }: { product: Product }) {
             ratio="aspect-[4/3]"
             fit="contain"
             file={product.photo}
-            alt={`${product.name}, coloris ${product.color.toLowerCase()}`}
+            alt={`${product.model}, ${product.seoTitle.toLowerCase()}`}
             sizes={sizes}
           />
           {hover && (
@@ -40,6 +40,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </Link>
       </h3>
       <p>{formatPrice(product.price)}</p>
+      <p className="mt-1 text-sm text-ink/70">{product.description}</p>
       <p className="mt-1 mb-3 text-sm text-ink/70">Couleur : {product.color}</p>
       <div className="mt-auto">
         <QuickView product={product} />

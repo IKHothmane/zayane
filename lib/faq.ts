@@ -9,7 +9,10 @@ export const delivery = {
   q: 'Livrez-vous partout au Maroc ?',
   a: [
     'Oui, ZAYANE livre partout au Maroc : Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir, Meknès, Oujda et toutes les autres villes. La livraison est gratuite.',
-    rates.length ? rates.map(({ label, price }) => `${label} : ${formatPrice(price)}.`).join(' ') : '',
+    rates
+      .filter(({ price }) => price > 0)
+      .map(({ label, price }) => `${label} : ${formatPrice(price)}.`)
+      .join(' '),
     freeFrom !== null ? `Livraison gratuite dès ${formatPrice(freeFrom)}.` : '',
     handlingDays ? `Préparation : ${dayText(handlingDays)}.` : '',
     transitDays ? `Transport : ${dayText(transitDays)}.` : '',
@@ -35,7 +38,9 @@ export const price = {
   q: 'Quel est le prix d’un sac de voyage en cuir au Maroc chez ZAYANE ?',
   a: `Nos sacs de voyage en cuir véritable coûtent de ${formatPrice(Math.min(...prices))} à ${formatPrice(Math.max(...prices))} : ${products
     .map((p) => `${p.model} ${formatPrice(p.price)}`)
-    .join(', ')}. La livraison est gratuite partout au Maroc et le paiement se fait à la livraison.`,
+    .join(
+      ', ',
+    )}. La livraison est gratuite partout au Maroc et le paiement se fait à la livraison.`,
 }
 
 export const faq = [

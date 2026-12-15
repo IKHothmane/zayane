@@ -44,7 +44,7 @@ export default function FeaturedCollection() {
                       >
                         <Photo
                           file={product.photo}
-                          alt={`${product.name}, coloris ${product.color.toLowerCase()}`}
+                          alt={`${product.model}, ${product.seoTitle.toLowerCase()}`}
                           ratio="aspect-[4/3]"
                           fit="contain"
                           className={styles.cardPhoto}
@@ -59,10 +59,10 @@ export default function FeaturedCollection() {
                         <h3>
                           <Link href={href}>{product.model}</Link>
                         </h3>
-                        <p>{product.name}</p>
                       </div>
                       <strong>{formatPrice(product.price)}</strong>
                     </div>
+                    <p className="text-sm text-ink/70">{product.description}</p>
                     <div className={styles.cardActions}>
                       <OrderButton slug={product.slug} className={styles.cartButton} />
                       <QuickView product={product} />

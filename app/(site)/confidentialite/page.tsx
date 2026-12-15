@@ -29,9 +29,20 @@ export default function Privacy() {
       </p>
       <h2>Panier</h2>
       <p>
-        Le panier est enregistré localement dans votre navigateur pour rester
-        accessibles pendant votre navigation.
+        Le panier est enregistré localement dans votre navigateur pour rester accessibles pendant
+        votre navigation.
       </p>
+      {process.env.NEXT_PUBLIC_GA_ID && (
+        <>
+          <h2>Mesure d’audience</h2>
+          <p>
+            Si vous l’acceptez dans la bannière, ZAYANE utilise Google Analytics pour mesurer la
+            fréquentation du site et les commandes (pages vues, produits consultés, demandes de
+            commande, sans votre nom ni votre téléphone). Sans votre accord, aucun cookie de mesure
+            n’est déposé. Pour changer d’avis, videz les données du site dans votre navigateur.
+          </p>
+        </>
+      )}
       <h2>Demandes relatives aux données</h2>
       <p>
         <Link href="/contact">Contacter ZAYANE</Link> pour une demande relative à vos données ou à

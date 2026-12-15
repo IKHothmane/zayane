@@ -9,6 +9,8 @@ import ZayaneSplashScreen from '@/components/ui/zayane-splash-screen'
 import { brand, description, homeFullTitle, shareImage, site } from '@/lib/seo'
 import { organization } from '@/lib/merchant'
 import PwaRegister from '@/components/ui/PwaRegister'
+import GoogleAnalytics from '@/components/analytics/GoogleAnalytics'
+import { gaBootstrap } from '@/lib/ga'
 import '../globals.css'
 
 const serif = Cormorant_Garamond({
@@ -46,6 +48,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       suppressHydrationWarning
     >
       <body className="font-sans antialiased">
+        {gaBootstrap && <script dangerouslySetInnerHTML={{ __html: gaBootstrap }} />}
         <ZayaneSplashScreen />
         <a href="#contenu" className="btn sr-only focus:not-sr-only focus:!absolute focus:z-50">
           Aller au contenu
@@ -57,6 +60,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Footer />
         <OrderDialog />
         <PwaRegister />
+        <GoogleAnalytics />
       </body>
     </html>
   )

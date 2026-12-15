@@ -9,6 +9,7 @@ import { photoPath, productOffer, productPath } from '@/lib/merchant'
 import { breadcrumb, pageMetadata, site } from '@/lib/seo'
 import ProductDetails, { ProductSummary } from './ProductDetails'
 import ProductGallery from './ProductGallery'
+import TrackViewItem from '@/components/analytics/TrackViewItem'
 import styles from './product.module.css'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -68,6 +69,7 @@ export default async function Page({ params }: Props) {
           }}
         />
         <JsonLd data={breadcrumb([[product.model, path]])} />
+        <TrackViewItem slug={slug} />
         <nav aria-label="Fil d’Ariane" className={styles.breadcrumb}>
           <Link href="/">Accueil</Link>
           <span aria-hidden>/</span>

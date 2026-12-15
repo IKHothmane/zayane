@@ -14,27 +14,23 @@ type Source = { file: string; shape: 'wide' | 'square' | 'cutout'; position?: st
 const visuals: Record<string, { sources: Source[]; features: string[] }> = {
   'sac-voyage-cuir-vintage': {
     sources: [
-      { file: 'vintage/sac.webp', shape: 'cutout' },
+      { file: 'vintage/sac-voyage-homme-cuir-vintage-zayane.webp', shape: 'cutout' },
       { file: 'hero-desktop.webp', shape: 'wide', position: '78% center' },
     ],
     features: ['Coloris brun vintage', 'Motifs géométriques marocains'],
   },
   'sac-voyage-cuir-heritage': {
     sources: [
-      { file: 'heritage/sac.webp', shape: 'cutout' },
+      { file: 'heritage/sac-voyage-cuir-tissage-marocain-heritage-zayane.webp', shape: 'cutout' },
     ],
     features: ['Cuir marron', 'Panneau marocain rouge'],
   },
   'sac-voyage-cuir-atlas': {
-    sources: [
-      { file: 'atlas/sac.webp', shape: 'cutout' },
-    ],
+    sources: [{ file: 'atlas/sac-voyage-cuir-tissu-berbere-atlas-zayane.webp', shape: 'cutout' }],
     features: ['Cuir de vache et tissage marocain', 'Motifs amazighs multicolores'],
   },
   'sac-voyage-cuir-cognac': {
-    sources: [
-      { file: 'cognac/sac.webp', shape: 'cutout' },
-    ],
+    sources: [{ file: 'cognac/sac-voyage-homme-cuir-chevre-cognac-zayane.webp', shape: 'cutout' }],
     features: ['Coloris brun', 'Silhouette épurée'],
   },
 }
@@ -54,7 +50,7 @@ export default function ZayaneHero() {
       image: source ? image(source.file) : null,
       shape: source?.shape ?? 'square',
       position: source?.position,
-      alt: `${p.name}, coloris ${p.color.toLowerCase()}`,
+      alt: `${p.model}, ${p.seoTitle.toLowerCase()}`,
     }
   })
   // Décor : une photo SANS texte ni interface. À défaut, le patio de la section « histoire ».
@@ -139,7 +135,10 @@ export default function ZayaneHero() {
         }}
       />
       {backdropList.length > 0 ? (
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[34rem] lg:bottom-0 lg:h-auto">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-[34rem] lg:bottom-0 lg:h-auto"
+        >
           {backdropList.map((b, i) => (
             <picture
               key={b.src}
@@ -157,11 +156,12 @@ export default function ZayaneHero() {
           ))}
         </div>
       ) : (
-        decor && decorMobile && (
-        <picture className="hero-atmosphere absolute inset-x-0 top-0 h-[34rem] lg:bottom-0 lg:h-auto">
-          <source media="(min-width: 1024px)" srcSet={decor.srcSet} sizes="100vw" />
-          <img {...decorMobile} alt="" loading="eager" className="object-cover" />
-        </picture>
+        decor &&
+        decorMobile && (
+          <picture className="hero-atmosphere absolute inset-x-0 top-0 h-[34rem] lg:bottom-0 lg:h-auto">
+            <source media="(min-width: 1024px)" srcSet={decor.srcSet} sizes="100vw" />
+            <img {...decorMobile} alt="" loading="eager" className="object-cover" />
+          </picture>
         )
       )}
       <div className="wrap relative grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
@@ -180,7 +180,8 @@ export default function ZayaneHero() {
             Sacs de voyage en cuir au Maroc
           </h1>
           <p className="mx-auto mt-5 max-w-md lg:mx-0">
-            Du cuir brun vintage au panneau marocain rouge, découvrez quatre sacs de voyage ZAYANE en cuir.
+            Du cuir brun vintage au panneau marocain rouge, découvrez quatre sacs de voyage ZAYANE
+            en cuir.
           </p>
           <div className="mt-8 flex gap-3 max-lg:hidden">
             <Link href="/#collection" className="btn !bg-[#C5A36A] !text-[#14110E]">
