@@ -1,8 +1,8 @@
 'use client'
 import { useSplashScreen } from '@/hooks/use-splash-screen'
 
-// Une fois par visite (onglet), ou avec ?intro pour la revoir. Sans JavaScript ou sans stockage : rien.
-const decide = `try{if(new URLSearchParams(location.search).has('intro')||!sessionStorage.getItem('zayane-intro')){sessionStorage.setItem('zayane-intro','1');document.documentElement.setAttribute('data-splash','')}}catch(e){}`
+// Accueil uniquement (jamais sur les pages produit). Une fois par visite (onglet), ou avec ?intro pour la revoir. Sans JavaScript ou sans stockage : rien.
+const decide = `try{if(location.pathname==='/'&&(new URLSearchParams(location.search).has('intro')||!sessionStorage.getItem('zayane-intro'))){sessionStorage.setItem('zayane-intro','1');document.documentElement.setAttribute('data-splash','')}}catch(e){}`
 
 export default function ZayaneSplashScreen() {
   const { ref, skip, onAnimationEnd } = useSplashScreen()
