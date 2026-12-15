@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/seo'
 
 export const metadata = pageMetadata(
   'Notre histoire',
-  'L’identité de ZAYANE, marque de maroquinerie marocaine.',
+  'L’histoire de ZAYANE, marque marocaine de maroquinerie et de sacs de voyage en cuir véritable.',
   '/a-propos',
 )
 

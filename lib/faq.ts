@@ -1,4 +1,4 @@
-import { formatPrice } from './catalogue'
+import { formatPrice, products } from './catalogue'
 import { business } from './config'
 import { dayText, returnFeeText } from './merchant'
 
@@ -8,7 +8,7 @@ const { rates, handlingDays, transitDays, freeFrom } = business.shipping
 export const delivery = {
   q: 'Livrez-vous partout au Maroc ?',
   a: [
-    'Oui, ZAYANE livre partout au Maroc, et la livraison est gratuite.',
+    'Oui, ZAYANE livre partout au Maroc : Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir, Meknès, Oujda et toutes les autres villes. La livraison est gratuite.',
     rates.length ? rates.map(({ label, price }) => `${label} : ${formatPrice(price)}.`).join(' ') : '',
     freeFrom !== null ? `Livraison gratuite dès ${formatPrice(freeFrom)}.` : '',
     handlingDays ? `Préparation : ${dayText(handlingDays)}.` : '',
@@ -30,11 +30,20 @@ export const returns = policy
     }
   : null
 
+const prices = products.map((p) => p.price)
+export const price = {
+  q: 'Quel est le prix d’un sac de voyage en cuir au Maroc chez ZAYANE ?',
+  a: `Nos sacs de voyage en cuir véritable coûtent de ${formatPrice(Math.min(...prices))} à ${formatPrice(Math.max(...prices))} : ${products
+    .map((p) => `${p.model} ${formatPrice(p.price)}`)
+    .join(', ')}. La livraison est gratuite partout au Maroc et le paiement se fait à la livraison.`,
+}
+
 export const faq = [
   {
     q: 'Comment commander ?',
     a: 'Cliquez sur « Commander » puis envoyez votre demande avec vos coordonnées. Nous confirmons la disponibilité avant validation. La livraison est gratuite au Maroc.',
   },
+  price,
   delivery,
   payment,
   {

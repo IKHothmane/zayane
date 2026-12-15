@@ -6,7 +6,7 @@ import { returnPath } from '@/lib/merchant'
 
 export const metadata = pageMetadata(
   'Livraison et retours',
-  'Livraison au Maroc, paiement à la livraison et retours ZAYANE.',
+  'Livraison gratuite partout au Maroc (Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir…), paiement à la livraison et retours ZAYANE.',
   '/livraison-retours',
 )
 

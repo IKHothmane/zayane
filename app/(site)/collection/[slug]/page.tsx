@@ -14,7 +14,7 @@ import styles from './product.module.css'
 type Props = { params: Promise<{ slug: string }> }
 
 const mainAlt = (product: Product) =>
-  `${product.model}, vue de face`
+  `${product.model}, ${product.seoTitle.toLowerCase()}, vue de face`
 
 export function generateStaticParams() {
   return products.map(({ slug }) => ({ slug }))
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) return { title: 'Produit introuvable', robots: { index: false } }
 
   const title = product.seoTitle
-  const description = `${product.model} par ZAYANE, ${product.seoTitle.toLowerCase()} à ${formatPrice(product.price)}. Paiement à la livraison au Maroc.`
+  const description = `${product.seoDescription} ${formatPrice(product.price)}, livraison gratuite au Maroc.`
   const metadata = pageMetadata(title, description, productPath(slug))
   const photo = photoPath(product.photo)
   return {

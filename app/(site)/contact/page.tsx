@@ -2,7 +2,7 @@ import Page from '@/components/ui/Page'
 import { business, whatsappUrl } from '@/lib/config'
 import { pageMetadata } from '@/lib/seo'
 
-export const metadata = pageMetadata('Contact', 'Contacter le service client ZAYANE.', '/contact')
+export const metadata = pageMetadata('Contact', 'Contacter ZAYANE, marque marocaine de sacs de voyage en cuir, par téléphone ou par e-mail.', '/contact')
 
 export default function Contact() {
   const { contactEmail, contactPhone, whatsapp } = business

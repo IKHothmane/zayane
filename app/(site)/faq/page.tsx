@@ -6,7 +6,7 @@ import { pageMetadata } from '@/lib/seo'
 
 export const metadata = pageMetadata(
   'Questions fréquentes',
-  'Commande, livraison, paiement, entretien et retours chez ZAYANE.',
+  'Prix des sacs de voyage en cuir, commande, livraison gratuite au Maroc, paiement, entretien et retours chez ZAYANE.',
   '/faq',
 )
 
