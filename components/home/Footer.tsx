@@ -36,7 +36,7 @@ export default function Footer() {
           <Image src="/logo.png" width={84} height={56} alt="" />
           <p className="mt-3 font-serif text-2xl tracking-[.15em]">ZAYANE</p>
           <p className="mt-3 text-sm text-white/80">
-            Maroquinerie marocaine : trois sacs de voyage, une identité.
+            Maroquinerie marocaine : quatre sacs de voyage, une identité.
           </p>
           {business.legalName && <p className="mt-2 text-sm">{business.legalName}</p>}
           {business.address && (

@@ -16,7 +16,7 @@ export default function BrandStory() {
             Une identité marocaine, une élégance intemporelle.
           </h2>
           <p className="mt-6">
-            ZAYANE est une marque marocaine de maroquinerie. Nos trois sacs de voyage reprennent les
+            ZAYANE est une marque marocaine de maroquinerie. Nos quatre sacs de voyage reprennent les
             lignes géométriques de l’artisanat du pays, dans des formes pensées pour partir.
           </p>
           <Link href="/a-propos" className="btn mt-8">

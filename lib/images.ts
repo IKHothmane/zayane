@@ -1,6 +1,10 @@
 const files = new Set((process.env.HOME_IMAGES ?? '').split(','))
 
-/** Chemin public si le fichier était présent dans public/images/home au build, sinon null. */
+/** Dossiers d’images, dans l’ordre de recherche (les noms de fichiers sont uniques). */
+const folders = ['home', 'produits']
+
+/** Chemin public si le fichier était présent dans public/images/{home,produits} au build, sinon null. */
 export function image(file: string): string | null {
-  return files.has(file) ? `/images/home/${file}` : null
+  const folder = folders.find((f) => files.has(`${f}/${file}`))
+  return folder ? `/images/${folder}/${file}` : null
 }

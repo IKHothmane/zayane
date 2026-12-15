@@ -1,0 +1,61 @@
+import { adminSecret } from './admin'
+import { getEnv } from './env'
+
+export type SheetOrder = {
+  date: string
+  id: string
+  statut: string
+  name: string
+  phone: string
+  address: string
+  produits: string
+  qte: number
+  total: number
+}
+
+const url = () => getEnv('SHEETS_WEBHOOK_URL')
+/** Clé partagée avec le script Google : SHEETS_SECRET, sinon le mot de passe administrateur. */
+const secret = () => getEnv('SHEETS_SECRET') || adminSecret()
+
+export const sheetConfigured = () => url().length > 0
+
+async function call(body: unknown) {
+  const r = await fetch(url(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
+    cache: 'no-store',
+  })
+  const j = (await r.json()) as { ok: boolean; error?: string }
+  if (!r.ok || !j.ok) throw new Error(j.error ?? 'Google Sheets a refusé la requête')
+  return j
+}
+
+/** Écrit la commande dans le Sheet (lève une erreur en cas d'échec). */
+export async function sendOrder(order: {
+  id: string
+  name: string
+  phone: string
+  address: string
+  items: { produit: string; qty: number; prix: number }[]
+  total: number
+}) {
+  await call({ ...order, secret: secret(), date: new Date().toISOString() })
+}
+
+/** Commandes du Sheet, la plus récente en premier. */
+export async function listOrders(): Promise<SheetOrder[]> {
+  const r = await fetch(`${url()}?action=list&secret=${encodeURIComponent(secret())}`, {
+    signal: AbortSignal.timeout(15000),
+    cache: 'no-store',
+  })
+  const j = (await r.json()) as { ok: boolean; error?: string; orders?: SheetOrder[] }
+  if (!r.ok || !j.ok) throw new Error(j.error ?? 'Lecture impossible')
+  return j.orders ?? []
+}
+
+/** Change le statut (et la couleur de la ligne) dans le Sheet. */
+export async function setSheetStatus(id: string, statut: string) {
+  await call({ action: 'status', secret: secret(), id, statut })
+}

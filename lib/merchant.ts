@@ -18,7 +18,7 @@ const condition = {
 export const organizationId = site + '/#organization'
 export const returnPath = '/politique-de-remboursement'
 export const productPath = (slug: string) => `/collection/${slug}`
-export const photoPath = (file: string) => `/images/home/${file}`
+export const photoPath = (file: string) => `/images/produits/${file}`
 export const availabilityLabel = (value: ProductCommerce['availability']) => availability[value][1]
 export const conditionLabel = (value: ProductCommerce['condition']) => condition[value][1]
 export const shippingPrice = (rate: number, price: number) =>

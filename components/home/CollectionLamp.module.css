@@ -50,14 +50,46 @@
   width: fit-content;
   min-height: 44px;
   align-items: center;
+  gap: 0.7rem;
   margin: 0 0 -0.6rem auto;
-  padding: 0.45rem 1rem;
-  border-radius: 2rem;
-  background: #4b2918;
-  color: #f5efe6;
+  padding: 0.3rem 0.2rem;
+  color: inherit;
   font-weight: 600;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   cursor: pointer;
+}
+.track {
+  position: relative;
+  width: 2.9rem;
+  height: 1.6rem;
+  flex: none;
+  border-radius: 1rem;
+  background: #4b2918;
+  box-shadow: inset 0 0 0 1px #0003;
+}
+.thumb {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: #f5efe6;
+  box-shadow: 0 1px 3px #0005;
+}
+.lamp[aria-checked='true'] .track {
+  background: #d99a3e;
+}
+.lamp[aria-checked='true'] .thumb {
+  transform: translateX(1.3rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track,
+  .thumb {
+    transition:
+      background-color 200ms,
+      transform 200ms;
+  }
 }
 .lamp:focus-visible {
   outline: 2px solid #e9bd79;

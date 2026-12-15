@@ -2,7 +2,7 @@ import { CreditCard, Tag, Truck } from 'lucide-react'
 import styles from './home.module.css'
 
 const items = [
-  { label: 'Livraison partout au Maroc', Icon: Truck },
+  { label: 'Livraison gratuite partout au Maroc', Icon: Truck },
   { label: 'Paiement à la livraison', Icon: CreditCard },
   { label: 'Prix en dirhams', Icon: Tag },
 ]

@@ -204,6 +204,166 @@ body:has(.order-dialog[open]) {
     transform: translateY(16px);
   }
 }
+/* Fenêtre de commande : animations (ouverture, fermeture, sélection, succès) */
+@media (prefers-reduced-motion: no-preference) {
+  .order-dialog {
+    transition:
+      opacity 0.28s ease,
+      transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+      overlay 0.32s allow-discrete,
+      display 0.32s allow-discrete;
+    opacity: 0;
+    transform: translateY(40px) scale(0.98);
+  }
+  .order-dialog[open] {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  @starting-style {
+    .order-dialog[open] {
+      opacity: 0;
+      transform: translateY(40px) scale(0.98);
+    }
+  }
+  .order-dialog::backdrop {
+    transition:
+      background-color 0.3s ease,
+      backdrop-filter 0.3s ease,
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+    background-color: rgb(20 17 14 / 0);
+  }
+  .order-dialog[open]::backdrop {
+    background-color: rgb(20 17 14 / 0.7);
+    backdrop-filter: blur(3px);
+  }
+  @starting-style {
+    .order-dialog[open]::backdrop {
+      background-color: rgb(20 17 14 / 0);
+    }
+  }
+  /* Cartes et champs apparaissent l'un après l'autre. */
+  .order-card,
+  .order-field {
+    animation: order-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+  }
+  .order-choice {
+    transition:
+      border-color 0.2s,
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+  .order-choice:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgb(75 41 24 / 0.15);
+  }
+  .order-choice:has(:checked) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgb(75 41 24 / 0.22);
+    animation: order-pop 0.3s ease-out;
+  }
+  .order-qty {
+    animation: order-expand 0.28s ease-out both;
+  }
+  .order-dialog input:not([type='checkbox']) {
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .order-dialog input:not([type='checkbox']):focus {
+    outline: none;
+    border-color: var(--color-cognac);
+    box-shadow: 0 0 0 3px rgb(153 90 50 / 0.25);
+  }
+  .order-amount {
+    display: inline-block;
+    animation: order-bump 0.35s ease-out;
+  }
+  .order-message {
+    animation: order-shake 0.4s ease-out;
+  }
+  .order-spinner {
+    animation: order-spin 0.7s linear infinite;
+  }
+  .order-success > * {
+    animation: order-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .order-success > :nth-child(2) { animation-delay: 0.35s; }
+  .order-success > :nth-child(3) { animation-delay: 0.45s; }
+  .order-success > :nth-child(4) { animation-delay: 0.55s; }
+  .order-success > :nth-child(5) { animation-delay: 0.65s; }
+  .order-success > :nth-child(6) { animation-delay: 0.75s; }
+  .order-check svg circle {
+    stroke-dasharray: 151;
+    stroke-dashoffset: 151;
+    animation: order-draw 0.6s ease-out 0.05s forwards;
+  }
+  .order-check svg path {
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+    animation: order-draw 0.4s ease-out 0.5s forwards;
+  }
+  .order-check {
+    animation: order-pop 0.5s ease-out 0.1s both;
+  }
+}
+.order-spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+.order-success {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1.5rem 0 2rem;
+  text-align: center;
+}
+.order-check {
+  display: grid;
+  color: #2f7d4f;
+}
+@keyframes order-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes order-pop {
+  50% {
+    transform: scale(1.04);
+  }
+}
+@keyframes order-expand {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes order-bump {
+  40% {
+    transform: scale(1.08);
+  }
+}
+@keyframes order-shake {
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+@keyframes order-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes order-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .order-head {
   position: sticky;
   z-index: 2;
@@ -228,7 +388,6 @@ body:has(.order-dialog[open]) {
 .order-choice {
   position: relative;
   display: flex;
-  flex: 1;
   flex-direction: column;
   cursor: pointer;
   padding: 0.5rem;
@@ -274,6 +433,13 @@ body:has(.order-dialog[open]) {
 /* Décor marocain, affiché sans filtre */
 .hero-atmosphere img {
   object-position: center;
+}
+.hero-bg {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.hero-bg[data-on] {
+  opacity: 1;
 }
 /* Sur mobile, le bas de la photo se fond dans le fond sombre, sous le sac. */
 @media (max-width: 1023px) {

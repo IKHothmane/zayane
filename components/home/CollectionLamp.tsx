@@ -21,11 +21,15 @@ export function CollectionLighting({
         <button
           type="button"
           className={styles.lamp}
-          aria-pressed={lampOn}
+          role="switch"
+          aria-checked={lampOn}
           aria-controls={id}
           onClick={() => setLampOn((on) => !on)}
         >
-          {lampOn ? 'Éteindre les lampes' : 'Allumer les lampes'}
+          <span>Allumer les lampes</span>
+          <span className={styles.track} aria-hidden="true">
+            <span className={styles.thumb} />
+          </span>
         </button>
       </div>
       <div id={id}>{children}</div>
@@ -33,9 +37,26 @@ export function CollectionLighting({
   )
 }
 
-export default function CollectionLamp({ children }: { children: ReactNode }) {
+export default function CollectionLamp({
+  children,
+  background,
+}: {
+  children: ReactNode
+  background?: string
+}) {
   return (
-    <div className={styles.product}>
+    <div
+      className={styles.product}
+      style={
+        background
+          ? {
+              backgroundImage: `url("${background}")`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }
+          : undefined
+      }
+    >
       {children}
       <div className={styles.fixture}>
         <Image

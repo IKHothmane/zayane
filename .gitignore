@@ -2,3 +2,9 @@ node_modules
 .next
 .env
 .env.local
+
+# mot de passe local de /zayane (jamais commité)
+.admin-password
+
+# réglages locaux de /zayane et des commandes (jamais commité)
+.zayane-local

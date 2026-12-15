@@ -5,7 +5,7 @@ export type Product = {
   name: string
   /** Libellé court pour les onglets du hero */
   short: string
-  /** Photo de la fiche dans public/images/home. Changer de nom à chaque nouvelle photo (cache). */
+  /** Photo de la fiche dans public/images/produits. Changer de nom à chaque nouvelle photo (cache). */
   photo: string
   price: number
   description: string
@@ -22,78 +22,113 @@ export type Product = {
 export const products: Product[] = [
   {
     slug: 'heritage',
-    model: 'Moroccan Heritage',
-    seoTitle: 'Sac de voyage en cuir cognac',
-    material: 'Cuir',
+    model: 'ZAYANE Vintage',
+    seoTitle: 'Sac de voyage homme en cuir de vache vintage',
+    material: 'Cuir véritable de vache',
     gallery: [
-      { file: 'hero-heritage.webp', alt: 'Vue rapprochée du sac Moroccan Heritage en cuir cognac' },
+      { file: 'vintage/detail-1.webp', alt: 'Sac de voyage ZAYANE Vintage en cuir ouvert' },
+      { file: 'vintage/detail-2.webp', alt: 'Sac de voyage ZAYANE Vintage en cuir brun élégant' },
+      { file: 'vintage/detail-3.webp', alt: 'Sac ZAYANE Vintage en cuir brun chocolat' },
+      { file: 'vintage/detail-4.webp', alt: 'Détails du sac de voyage ZAYANE Vintage en cuir brun' },
+      { file: 'vintage/detail-5.webp', alt: 'Collage détaillé du sac ZAYANE Vintage en cuir brun' },
     ],
     detail:
-      'Le Moroccan Heritage est un sac de voyage en cuir cognac pensé pour les escapades de week-end. Sa teinte chaude met en valeur le cuir et son dessin s’inspire des motifs géométriques marocains.',
+      'Sac de voyage pour homme en cuir véritable de vache, au style vintage intemporel. Doté de poignées renforcées, d’une bandoulière réglable et amovible, d’une fermeture zippée et de poches latérales pratiques. Idéal pour les déplacements professionnels, les voyages, les week-ends, les vacances et les activités sportives. Un accessoire élégant et fonctionnel, parfait également comme cadeau pour homme.',
     question: {
-      title: 'Quel modèle choisir pour un week-end ?',
+      title: 'Pour quels usages le ZAYANE Vintage ?',
       answer:
-        'Le Moroccan Heritage est pensé pour les escapades de week-end. Son coloris cognac donne au sac un caractère plus chaleureux.',
+        'Il convient aux déplacements professionnels, aux voyages, aux week-ends, aux vacances et aux activités sportives, grâce à ses poignées renforcées, sa bandoulière amovible et ses poches latérales.',
     },
-    name: 'Sac de voyage ZAYANE en cuir cognac',
-    short: 'Cuir cognac',
-    photo: 'sac-cognac.webp',
-    price: 999,
-    color: 'Cognac',
-    usage: 'Week-end et caractère',
+    name: 'Sac de voyage ZAYANE en cuir brun vintage',
+    short: 'Cuir brun vintage',
+    photo: 'vintage/sac.webp',
+    price: 880,
+    color: 'Brun vintage',
+    usage: 'Voyages, week-ends et déplacements professionnels',
     description:
-      'Sac de voyage en cuir cognac inspiré des motifs géométriques marocains, pensé pour le week-end.',
+      'Sac de voyage pour homme en cuir véritable de vache, au style vintage intemporel. Poignées renforcées, bandoulière réglable et amovible.',
   },
   {
     slug: 'black-edition',
-    model: 'Black Edition',
-    seoTitle: 'Sac de voyage en cuir noir texturé',
-    material: 'Cuir',
+    model: 'ZAYANE Heritage',
+    seoTitle: 'Sac de voyage en cuir de vache et tissage marocain',
+    material: 'Cuir véritable de vache et tissage marocain',
     gallery: [
-      { file: 'hero-black.webp', alt: 'Vue rapprochée du sac Black Edition en cuir noir texturé' },
+      { file: 'heritage/detail-1.webp', alt: 'Sac de voyage ZAYANE Heritage vu de trois quarts, cuir et tissage marocain rouge' },
+      { file: 'heritage/detail-2.webp', alt: 'Face avant du sac de voyage ZAYANE Heritage' },
+      { file: 'heritage/detail-3.webp', alt: 'Intérieur du sac de voyage ZAYANE Heritage' },
+      { file: 'heritage/detail-collage.webp', alt: 'Collage de vues et de détails du sac de voyage ZAYANE Heritage' },
     ],
     detail:
-      'La Black Edition associe une silhouette de sac de voyage à un cuir noir texturé. Son coloris sobre se prête aux déplacements professionnels.',
+      'Sac de voyage en cuir véritable de vache associé à un tissage traditionnel marocain aux motifs géométriques rouges. Son design authentique allie élégance, caractère et inspiration artisanale marocaine. Équipé de poignées en cuir, d’une bandoulière réglable et amovible et de poches de rangement pratiques. Idéal pour les voyages, les courts séjours, les vacances et les escapades du week-end. Un cadeau original pour les amateurs de maroquinerie et d’artisanat marocain.',
     question: {
-      title: 'Qu’est-ce qui distingue la Black Edition ?',
+      title: 'Qu’est-ce qui distingue le ZAYANE Heritage ?',
       answer:
-        'La Black Edition se distingue par son cuir noir texturé et sa silhouette sobre, adaptée aux voyages d’affaires.',
+        'Il associe le cuir véritable de vache à un tissage traditionnel marocain aux motifs géométriques rouges, pour un design authentique d’inspiration artisanale.',
     },
-    name: 'Sac de voyage en cuir noir texturé',
-    short: 'Cuir noir',
-    photo: 'sac-noir.webp',
-    price: 899,
-    color: 'Noir',
-    usage: "Voyage d'affaires",
+    name: 'Sac en cuir marron à panneau marocain rouge',
+    short: 'Panneau marocain rouge',
+    photo: 'heritage/sac.webp',
+    price: 880,
+    color: 'Marron et rouge',
+    usage: 'Voyages, courts séjours et escapades du week-end',
     description:
-      'Sac de voyage en cuir noir texturé au style sobre, pensé pour les déplacements professionnels.',
+      'Sac de voyage en cuir véritable de vache associé à un tissage traditionnel marocain aux motifs géométriques rouges.',
+  },
+  {
+    slug: 'atlas',
+    model: 'ZAYANE Atlas',
+    seoTitle: 'Sac de voyage en cuir de vache et tissage marocain amazigh',
+    material: 'Cuir de vache véritable et tissu marocain',
+    gallery: [
+      { file: 'atlas/detail-1-sans-fond.webp', alt: 'Sac de voyage ZAYANE Atlas en cuir tissé coloré' },
+      { file: 'atlas/detail-2-sans-fond.webp', alt: 'Détail du tissage artisanal brodé du sac ZAYANE Atlas' },
+      { file: 'atlas/detail-3-sans-fond.webp', alt: 'Sac de voyage ZAYANE Atlas en cuir camel et motifs colorés' },
+      { file: 'atlas/detail-4-sans-fond.webp', alt: 'Sac de voyage ZAYANE Atlas camel à motifs colorés' },
+      { file: 'atlas/detail-5.webp', alt: 'Collage de détails du sac de voyage en cuir et tissage marocain' },
+    ],
+    detail:
+      'Sac de voyage ZAYANE Atlas en cuir de vache véritable couleur camel, associé à un tissu traditionnel marocain beige aux motifs amazighs multicolores. Doté de deux poignées en cuir, d’une fermeture à double curseur et de poches latérales zippées. Idéal pour les voyages, les vacances et les escapades du week-end. Un modèle qui associe élégance, authenticité et identité marocaine.',
+    question: {
+      title: 'Qu’est-ce qui distingue le ZAYANE Atlas ?',
+      answer:
+        'Il associe un cuir de vache véritable couleur camel à un tissu traditionnel marocain beige aux motifs amazighs multicolores. Il se porte aussi bien pour un homme que pour une femme.',
+    },
+    name: 'Sac de voyage tissé aux motifs colorés',
+    short: 'Tissage amazigh',
+    photo: 'atlas/sac.webp',
+    price: 899,
+    color: 'Camel et beige multicolore',
+    usage: 'Voyages, vacances et escapades du week-end',
+    description:
+      'Sac de voyage en cuir de vache véritable et tissage traditionnel marocain aux motifs amazighs multicolores.',
   },
   {
     slug: 'travel-sport',
-    model: 'Travel Sport',
-    seoTitle: 'Sac de voyage avec compartiment chaussures',
-    material: 'Cuir',
+    model: 'ZAYANE Cognac',
+    seoTitle: 'Sac de voyage homme en cuir de chèvre cognac',
+    material: 'Cuir véritable de chèvre',
     gallery: [
-      {
-        file: 'hero-sport.webp',
-        alt: 'Vue rapprochée du Travel Sport avec son compartiment chaussures ouvert et le logo ZAYANE',
-      },
+      { file: 'cognac/detail-1-sans-fond.webp', alt: 'Sac de voyage ZAYANE Cognac en cuir de chèvre avec poignées, sangles et bandoulière' },
+      { file: 'cognac/detail-2-sans-fond.webp', alt: 'Face avant du sac ZAYANE Cognac avec sa poche extérieure zippée' },
+      { file: 'cognac/detail-3-sans-fond.webp', alt: 'Profil du sac ZAYANE Cognac, fermeture zippée et anneau pour la bandoulière' },
+      { file: 'cognac/detail-4-sans-fond.webp', alt: 'Intérieur doublé du sac ZAYANE Cognac avec poche zippée et poches de rangement' },
     ],
     detail:
-      'Le Travel Sport est un sac de voyage en cuir marron foncé. Son compartiment latéral dédié aux chaussures permet de les ranger à part des vêtements.',
+      'Sac de voyage pour homme en cuir véritable de chèvre, couleur cognac, apprécié pour sa souplesse et sa légèreté. Son design raffiné associe des poignées en cuir, une fermeture zippée et une poche extérieure pratique. Adapté aux voyages d’affaires, aux déplacements quotidiens, aux vacances et aux courts séjours. Un sac fourre-tout élégant et polyvalent, conçu pour accompagner vos déplacements avec style.',
     question: {
-      title: 'Où ranger les chaussures dans le Travel Sport ?',
+      title: 'Pourquoi choisir le ZAYANE Cognac ?',
       answer:
-        'Le Travel Sport dispose d’un compartiment latéral dédié aux chaussures, séparé du rangement principal.',
+        'Son cuir véritable de chèvre est apprécié pour sa souplesse et sa légèreté. Il convient aux voyages d’affaires, aux déplacements quotidiens, aux vacances et aux courts séjours.',
     },
-    name: 'Sac de voyage ZAYANE en cuir',
-    short: 'Travel Sport',
-    photo: 'sac-sport.webp',
-    price: 1099,
-    color: 'Marron foncé',
-    usage: 'Chaussures séparées des vêtements',
+    name: 'Sac de voyage en cuir brun',
+    short: 'Cuir brun',
+    photo: 'cognac/sac.webp',
+    price: 1230,
+    color: 'Brun',
+    usage: 'Voyages d’affaires, déplacements quotidiens et courts séjours',
     description:
-      'Sac de voyage en cuir marron avec un compartiment chaussures séparé du rangement principal.',
+      'Sac de voyage pour homme en cuir véritable de chèvre, couleur cognac, apprécié pour sa souplesse et sa légèreté.',
   },
 ]
 

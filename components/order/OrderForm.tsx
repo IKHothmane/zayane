@@ -1,26 +1,68 @@
 'use client'
 import Image from 'next/image'
 import { useState } from 'react'
+import { Truck } from 'lucide-react'
 import { formatPrice, products } from '@/lib/catalogue'
-import { limits } from '@/lib/order-limits'
+import { addressChars, limits, nameChars } from '@/lib/order-limits'
+import QuantityStepper from '../ui/QuantityStepper'
 import { clearCart, setQuantity, useCart } from '@/lib/store'
 
 const fields = [
   { name: 'name', label: 'Nom complet', autoComplete: 'name', type: 'text', min: 3 },
-  { name: 'phone', label: 'Téléphone', autoComplete: 'tel', type: 'tel', min: 8 },
-  { name: 'city', label: 'Ville', autoComplete: 'address-level2', type: 'text', min: 2 },
-  { name: 'address', label: 'Adresse', autoComplete: 'street-address', type: 'text', min: 5 },
+  { name: 'phone', label: 'Téléphone', autoComplete: 'tel', type: 'tel', min: 9 },
+  {
+    name: 'address',
+    label: 'Ville et adresse',
+    autoComplete: 'street-address',
+    type: 'text',
+    min: 8,
+  },
 ] as const
 
 export default function OrderForm() {
   const cart = useCart()
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const [done, setDone] = useState(false)
+  const [orderId, setOrderId] = useState('')
+  const done = orderId !== ''
   const items = products.filter((p) => cart[p.slug])
   const total = items.reduce((s, p) => s + p.price * cart[p.slug], 0)
 
-  if (done) return <p role="status">{message}</p>
+  if (done)
+    return (
+      <div className="order-success" role="status">
+        <span className="order-check" aria-hidden="true">
+          <svg viewBox="0 0 52 52" width="56" height="56">
+            <circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" strokeWidth="3" />
+            <path
+              d="M15 27l7 7 15-16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+        <h3 className="font-serif text-3xl">Demande envoyée</h3>
+        <p>
+          Numéro de commande : <strong className="font-mono">{orderId}</strong>
+        </p>
+        <p className="text-sm">
+          Nous vous appelons pour confirmer la commande. Paiement à la livraison.
+        </p>
+        <p className="flex items-center justify-center gap-2 text-sm font-semibold">
+          <Truck size={18} aria-hidden="true" /> Livraison gratuite au Maroc
+        </p>
+        <button
+          type="button"
+          className="btn mt-2 rounded-md"
+          onClick={(e) => e.currentTarget.closest('dialog')?.close()}
+        >
+          Fermer
+        </button>
+      </div>
+    )
 
   return (
     <form
@@ -42,8 +84,7 @@ export default function OrderForm() {
           })
           const j = await r.json()
           if (!r.ok) throw new Error(j.error)
-          setMessage(`Demande enregistrée : ${j.id}. En attente de confirmation.`)
-          setDone(true)
+          setOrderId(String(j.id))
           clearCart()
         } catch (e) {
           setMessage(e instanceof Error ? e.message : 'Erreur réseau')
@@ -54,42 +95,44 @@ export default function OrderForm() {
     >
       <fieldset>
         <legend className="mb-3 text-sm">Choisissez un ou plusieurs sacs</legend>
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-2 items-start gap-2 sm:grid-cols-4 sm:gap-3">
           {products.map((p) => {
             const qty = cart[p.slug] || 0
             return (
-              <div key={p.slug} className="flex min-w-0 flex-col">
+              <div
+                key={p.slug}
+                className="order-card flex min-w-0 flex-col"
+                style={{ ['--i' as string]: products.indexOf(p) }}
+              >
                 <label className="order-choice">
                   <input
                     type="checkbox"
-                    className="absolute top-2 right-2 size-5 accent-cognac"
+                    className="order-tick absolute top-2 right-2 size-5 accent-cognac"
                     aria-label={`${p.name}, ${formatPrice(p.price)}`}
                     checked={qty > 0}
                     onChange={(e) => setQuantity(p.slug, e.target.checked ? 1 : 0)}
                   />
                   <Image
-                    src={`/images/home/${p.photo}`}
+                    src={`/images/produits/${p.photo}`}
                     alt=""
                     width={160}
                     height={120}
                     className="aspect-[4/3] w-full object-contain"
                   />
                   <span className="mt-1 text-sm leading-tight">{p.short}</span>
-                  <span className="text-sm font-semibold">{formatPrice(p.price)}</span>
+                  <span className="text-base font-[650]">
+                    {formatPrice(p.price)} <small className="text-[.65rem] font-medium">MAD</small>
+                  </span>
                 </label>
                 {qty > 0 && (
-                  <select
-                    aria-label={`Quantité : ${p.name}`}
-                    className="mt-1 min-h-11 w-full rounded-md border border-ink/20 bg-white px-2 text-sm"
-                    value={qty}
-                    onChange={(e) => setQuantity(p.slug, Number(e.target.value))}
-                  >
-                    {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-                      <option key={n} value={n}>
-                        Qté : {n}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="order-qty">
+                    <QuantityStepper
+                      label={`Quantité : ${p.name}`}
+                      className="mt-1"
+                      value={qty}
+                      onChange={(n) => setQuantity(p.slug, n)}
+                    />
+                  </div>
                 )}
               </div>
             )
@@ -100,7 +143,8 @@ export default function OrderForm() {
         {fields.map((f) => (
           <label
             key={f.name}
-            className={`grid gap-1 text-sm ${f.name === 'city' || f.name === 'address' ? 'sm:col-span-2' : ''}`}
+            className={`order-field grid gap-1 text-sm ${f.name === 'address' ? 'sm:col-span-2' : ''}`}
+            style={{ ['--i' as string]: fields.indexOf(f) + 4 }}
           >
             {f.label}
             <input
@@ -110,6 +154,18 @@ export default function OrderForm() {
               required
               minLength={f.min}
               maxLength={limits[f.name]}
+              {...(f.name === 'name' && {
+                title: 'Lettres, espaces, apostrophe et tiret uniquement',
+                onInput: (e: React.FormEvent<HTMLInputElement>) => {
+                  e.currentTarget.value = e.currentTarget.value.replace(nameChars, '')
+                },
+              })}
+              {...(f.name === 'address' && {
+                placeholder: 'Ville, quartier, rue, numéro',
+                onInput: (e: React.FormEvent<HTMLInputElement>) => {
+                  e.currentTarget.value = e.currentTarget.value.replace(addressChars, '')
+                },
+              })}
               {...(f.name === 'phone' && {
                 inputMode: 'tel' as const,
                 pattern: '\\+?[0-9]{9,14}',
@@ -125,14 +181,24 @@ export default function OrderForm() {
       </div>
       <div className="order-total">
         <p className="flex items-baseline justify-between gap-3">
-          <span className="text-sm">Sous-total, hors livraison</span>
-          <strong className="font-serif text-2xl">{formatPrice(total)}</strong>
+          <span className="text-sm">Total, livraison gratuite</span>
+          <strong key={total} className="order-amount text-[1.75rem] leading-tight font-[650]">
+            {formatPrice(total)} <small className="text-xs font-medium">MAD</small>
+          </strong>
         </p>
-        <button className="btn mt-2 w-full rounded-md" disabled={busy}>
-          {busy ? 'Envoi…' : 'Envoyer la demande'}
+        <button
+          className="btn mt-2 flex w-full items-center justify-center gap-2 rounded-md"
+          disabled={busy}
+        >
+          {busy && <span className="order-spinner" aria-hidden="true" />}
+          {busy ? 'Envoi en cours…' : 'Envoyer la demande'}
         </button>
         <p className="mt-2 text-center text-xs">Paiement à la livraison, après confirmation.</p>
-        <p role="status" className="text-center text-sm">
+        <p
+          role="status"
+          key={message}
+          className={`text-center text-sm ${message ? 'order-message' : ''}`}
+        >
           {message}
         </p>
       </div>

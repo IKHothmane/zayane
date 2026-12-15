@@ -40,6 +40,7 @@ export const business = {
     heritage: null,
     'black-edition': null,
     'travel-sport': null,
+    atlas: null,
   } as Record<string, ProductCommerce | null>,
   social: {
     Instagram: null as string | null,

@@ -1,10 +1,18 @@
 import Link from 'next/link'
+import { image } from '@/lib/images'
 import { formatPrice, products } from '@/lib/catalogue'
 import { OrderButton } from '../ui/CartButtons'
 import Photo from '../ui/Photo'
 import QuickView from '../ui/QuickView'
 import CollectionLamp, { CollectionLighting } from './CollectionLamp'
 import styles from './home.module.css'
+
+const backdrops: Record<string, string> = {
+  heritage: 'fond-vintage-sans-lampe.webp',
+  'black-edition': 'fond-cognac-sans-lampe.webp',
+  'travel-sport': 'fond-heritage.webp',
+  atlas: 'fond-cognac-sans-lampe.webp',
+}
 
 export default function FeaturedCollection() {
   return (
@@ -13,7 +21,7 @@ export default function FeaturedCollection() {
         <CollectionLighting
           heading={
             <header className={styles.collectionHeading}>
-              <h2 id="collection-title">Trois styles. Une signature.</h2>
+              <h2 id="collection-title">Quatre styles. Une signature.</h2>
               <div>Des sacs de voyage en cuir, pensés pour vos déplacements.</div>
             </header>
           }
@@ -27,7 +35,7 @@ export default function FeaturedCollection() {
                   className={styles.collectionCard}
                   data-model={product.slug}
                 >
-                  <CollectionLamp>
+                  <CollectionLamp background={image(backdrops[product.slug] ?? '') ?? undefined}>
                     <div className={styles.cardVisual}>
                       <Link
                         href={href}

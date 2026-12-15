@@ -8,10 +8,8 @@ const { rates, handlingDays, transitDays, freeFrom } = business.shipping
 export const delivery = {
   q: 'Livrez-vous partout au Maroc ?',
   a: [
-    'Oui, ZAYANE livre au Maroc.',
-    rates.length
-      ? rates.map(({ label, price }) => `${label} : ${formatPrice(price)}.`).join(' ')
-      : 'Les frais de livraison sont confirmés avant la validation de la commande.',
+    'Oui, ZAYANE livre partout au Maroc, et la livraison est gratuite.',
+    rates.length ? rates.map(({ label, price }) => `${label} : ${formatPrice(price)}.`).join(' ') : '',
     freeFrom !== null ? `Livraison gratuite dès ${formatPrice(freeFrom)}.` : '',
     handlingDays ? `Préparation : ${dayText(handlingDays)}.` : '',
     transitDays ? `Transport : ${dayText(transitDays)}.` : '',
@@ -35,14 +33,10 @@ export const returns = policy
 export const faq = [
   {
     q: 'Comment commander ?',
-    a: 'Cliquez sur « Commander » puis envoyez votre demande avec vos coordonnées. Nous confirmons la disponibilité et les frais de livraison avant validation.',
+    a: 'Cliquez sur « Commander » puis envoyez votre demande avec vos coordonnées. Nous confirmons la disponibilité avant validation. La livraison est gratuite au Maroc.',
   },
   delivery,
   payment,
-  {
-    q: 'Quel sac permet de ranger les chaussures à part ?',
-    a: 'Le Travel Sport possède un compartiment dédié qui sépare les chaussures des vêtements.',
-  },
   {
     q: 'Comment entretenir mon sac ?',
     a: 'Dépoussiérez avec un chiffon doux et sec, évitez l’eau et le soleil prolongé, et laissez sécher à l’air libre.',
