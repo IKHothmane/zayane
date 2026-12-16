@@ -38,17 +38,39 @@ export async function POST(req: Request) {
     }
     if (!b || typeof b !== 'object')
       return Response.json({ error: 'Requête invalide' }, { status: 400 })
-    for (const key of ['name', 'phone', 'address'] as const)
-      if (
-        typeof b[key] !== 'string' ||
-        b[key].trim().length < minimums[key] ||
-        b[key].length > limits[key]
+    // Messages précis : le client sait quel champ corriger.
+    const label = { name: 'Nom complet', phone: 'Téléphone', address: 'Ville et adresse' } as const
+    for (const key of ['name', 'phone', 'address'] as const) {
+      if (typeof b[key] !== 'string')
+        return Response.json({ error: `${label[key]} : champ manquant` }, { status: 400 })
+      const value = b[key].trim()
+      if (value.length < minimums[key])
+        return Response.json(
+          { error: `${label[key]} : ${minimums[key]} caractères minimum` },
+          { status: 400 },
+        )
+      if (value.length > limits[key])
+        return Response.json(
+          { error: `${label[key]} : ${limits[key]} caractères maximum` },
+          { status: 400 },
+        )
+    }
+    b.phone = b.phone.replace(/[\s().-]/g, '') // espaces et tirets éventuels (remplissage automatique)
+    if (!namePattern.test(b.name.trim()))
+      return Response.json(
+        { error: 'Nom complet : lettres, espaces, apostrophe et tiret uniquement' },
+        { status: 400 },
       )
-        return Response.json({ error: 'Coordonnées invalides' }, { status: 400 })
-    if (!namePattern.test(b.name.trim()) || !addressPattern.test(b.address.trim()))
-      return Response.json({ error: 'Coordonnées invalides' }, { status: 400 })
+    if (!addressPattern.test(b.address.trim()))
+      return Response.json(
+        { error: 'Ville et adresse : caractère non autorisé (< > @ " : ; …)' },
+        { status: 400 },
+      )
     if (!phonePattern.test(b.phone))
-      return Response.json({ error: 'Téléphone invalide' }, { status: 400 })
+      return Response.json(
+        { error: 'Téléphone invalide (exemple : 0612345678 ou +212612345678)' },
+        { status: 400 },
+      )
     if (!Array.isArray(b.items) || b.items.length < 1 || b.items.length > products.length)
       return Response.json({ error: 'Panier invalide' }, { status: 400 })
     const seen = new Set()
