@@ -26,6 +26,12 @@ const images: Record<string, string[]> = {
   ...Object.fromEntries(articles.map((a) => [`/journal/${a.slug}`, urls([a.image])])),
 }
 
+/** Articles : date de mise à jour de l’article ; autres pages : date du build. */
+function lastModified(path: string) {
+  const article = articles.find((a) => `/journal/${a.slug}` === path)
+  return article ? new Date(article.updated ?? article.date) : built
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     '/',
@@ -44,7 +50,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...articles.map((a) => `/journal/${a.slug}`),
   ].map((path) => ({
     url: site + path,
-    lastModified: built,
+    lastModified: lastModified(path),
     changeFrequency: path === '/' ? 'weekly' : 'monthly',
     priority: path === '/' ? 1 : path.startsWith('/collection') ? 0.9 : 0.6,
     ...(images[path]?.length ? { images: images[path] } : {}),

@@ -2,10 +2,17 @@ import Link from 'next/link'
 import { articles } from '@/lib/journal'
 import Photo from './Photo'
 
-export default function ArticleList({ heading: Heading = 'h3' }: { heading?: 'h2' | 'h3' }) {
+export default function ArticleList({
+  heading: Heading = 'h3',
+  limit,
+}: {
+  heading?: 'h2' | 'h3'
+  /** Nombre maximal d’articles (les plus récents d’abord) */
+  limit?: number
+}) {
   return (
     <ul className="grid gap-10 md:grid-cols-3 md:gap-8">
-      {articles.map((a) => (
+      {articles.slice(0, limit).map((a) => (
         <li key={a.slug}>
           <Link href={`/journal/${a.slug}`} className="block">
             <Photo

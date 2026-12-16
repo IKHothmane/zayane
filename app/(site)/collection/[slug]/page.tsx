@@ -7,6 +7,7 @@ import { formatPrice, products, type Product } from '@/lib/catalogue'
 import { business } from '@/lib/config'
 import { photoPath, productOffer, productPath } from '@/lib/merchant'
 import { breadcrumb, pageMetadata, site } from '@/lib/seo'
+import { articles } from '@/lib/journal'
 import ProductDetails, { ProductSummary } from './ProductDetails'
 import ProductGallery from './ProductGallery'
 import TrackViewItem from '@/components/analytics/TrackViewItem'
@@ -43,6 +44,10 @@ export default async function Page({ params }: Props) {
   if (!product) notFound()
   const path = productPath(slug)
   const url = site + path
+  // Articles du journal qui citent ce sac (liens internes utiles au référencement).
+  const guides = articles.filter((a) =>
+    a.sections.some((s) => s.blocks?.some((b) => 'products' in b && b.products.includes(slug))),
+  )
   const photos = [
     { src: photoPath(product.photo), alt: mainAlt(product) },
     ...product.gallery.map(({ file, alt }) => ({ src: photoPath(file), alt })),
@@ -82,6 +87,23 @@ export default async function Page({ params }: Props) {
           <ProductSummary product={product} />
         </div>
         <ProductDetails product={product} />
+        {guides.length > 0 && (
+          <section className={styles.reveal} aria-labelledby="product-guides">
+            <h2 id="product-guides">Nos conseils</h2>
+            <ul className="mt-4 space-y-2">
+              {guides.map((a) => (
+                <li key={a.slug}>
+                  <Link
+                    href={`/journal/${a.slug}`}
+                    className="inline-flex min-h-11 items-center underline underline-offset-4"
+                  >
+                    {a.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section className={styles.reveal} aria-labelledby="related-products">
           <h2 id="related-products">Produits similaires</h2>
           <div className={styles.related}>

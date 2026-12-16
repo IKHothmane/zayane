@@ -42,7 +42,6 @@ export default function ZayaneHero() {
       slug: p.slug,
       model: p.model,
       name: p.name,
-      short: p.short,
       price: p.price,
       description: p.description,
       features: visual.features,

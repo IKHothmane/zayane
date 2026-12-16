@@ -17,7 +17,6 @@ export type HeroProduct = {
   slug: string
   model: string
   name: string
-  short: string
   price: number
   description: string
   features: string[]
@@ -215,7 +214,7 @@ export default function ZayaneProductSelector({
               onClick={() => select(p.slug)}
               className="min-h-12 border-b-2 border-transparent px-1 py-2 text-sm leading-tight text-[#F5EFE6]/70 transition-colors hover:text-[#F5EFE6] aria-pressed:border-[#C5A36A] aria-pressed:text-[#C5A36A]"
             >
-              {p.short}
+              {p.model.replace(/^ZAYANE /, '')}
             </button>
           ))}
         </div>

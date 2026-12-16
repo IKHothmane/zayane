@@ -1,0 +1,775 @@
+From 589cb489a64b259bb267e9f3e8f76a9e28e28236 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 02:43:25 +0000
+Subject: [PATCH] Journal : 3 articles SEO (sac cabine, cadeau homme, choisir
+ son sac), BlogPosting, liens vers les fiches
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ app/(site)/collection/[slug]/page.tsx |  22 ++
+ app/(site)/journal/[slug]/page.tsx    |  60 +++--
+ app/(site)/journal/page.tsx           |   2 +-
+ app/sitemap.ts                        |   8 +-
+ components/home/Journal.tsx           |   2 +-
+ components/ui/ArticleBody.tsx         | 133 ++++++++++
+ components/ui/ArticleList.tsx         |  11 +-
+ lib/journal.ts                        | 352 +++++++++++++++++++++++++-
+ 8 files changed, 558 insertions(+), 32 deletions(-)
+ create mode 100644 components/ui/ArticleBody.tsx
+
+diff --git a/app/(site)/collection/[slug]/page.tsx b/app/(site)/collection/[slug]/page.tsx
+index d4cf911..fda0e96 100644
+--- a/app/(site)/collection/[slug]/page.tsx
++++ b/app/(site)/collection/[slug]/page.tsx
+@@ -7,6 +7,7 @@ import { formatPrice, products, type Product } from '@/lib/catalogue'
+ import { business } from '@/lib/config'
+ import { photoPath, productOffer, productPath } from '@/lib/merchant'
+ import { breadcrumb, pageMetadata, site } from '@/lib/seo'
++import { articles } from '@/lib/journal'
+ import ProductDetails, { ProductSummary } from './ProductDetails'
+ import ProductGallery from './ProductGallery'
+ import TrackViewItem from '@/components/analytics/TrackViewItem'
+@@ -43,6 +44,10 @@ export default async function Page({ params }: Props) {
+   if (!product) notFound()
+   const path = productPath(slug)
+   const url = site + path
++  // Articles du journal qui citent ce sac (liens internes utiles au référencement).
++  const guides = articles.filter((a) =>
++    a.sections.some((s) => s.blocks?.some((b) => 'products' in b && b.products.includes(slug))),
++  )
+   const photos = [
+     { src: photoPath(product.photo), alt: mainAlt(product) },
+     ...product.gallery.map(({ file, alt }) => ({ src: photoPath(file), alt })),
+@@ -82,6 +87,23 @@ export default async function Page({ params }: Props) {
+           <ProductSummary product={product} />
+         </div>
+         <ProductDetails product={product} />
++        {guides.length > 0 && (
++          <section className={styles.reveal} aria-labelledby="product-guides">
++            <h2 id="product-guides">Nos conseils</h2>
++            <ul className="mt-4 space-y-2">
++              {guides.map((a) => (
++                <li key={a.slug}>
++                  <Link
++                    href={`/journal/${a.slug}`}
++                    className="inline-flex min-h-11 items-center underline underline-offset-4"
++                  >
++                    {a.title}
++                  </Link>
++                </li>
++              ))}
++            </ul>
++          </section>
++        )}
+         <section className={styles.reveal} aria-labelledby="related-products">
+           <h2 id="related-products">Produits similaires</h2>
+           <div className={styles.related}>
+diff --git a/app/(site)/journal/[slug]/page.tsx b/app/(site)/journal/[slug]/page.tsx
+index 7c69975..9bd54b9 100644
+--- a/app/(site)/journal/[slug]/page.tsx
++++ b/app/(site)/journal/[slug]/page.tsx
+@@ -2,13 +2,19 @@ import type { Metadata } from 'next'
+ import Link from 'next/link'
+ import { notFound } from 'next/navigation'
+ import JsonLd from '@/components/JsonLd'
++import ArticleBody from '@/components/ui/ArticleBody'
+ import Page from '@/components/ui/Page'
+ import Photo from '@/components/ui/Photo'
+-import { articles } from '@/lib/journal'
+-import { breadcrumb, pageMetadata, site } from '@/lib/seo'
++import { image } from '@/lib/images'
++import { articles, wordCount } from '@/lib/journal'
++import { organizationId } from '@/lib/merchant'
++import { brand, breadcrumb, pageMetadata, site } from '@/lib/seo'
+ 
+ type Props = { params: Promise<{ slug: string }> }
+ 
++const longDate = (date: string) =>
++  new Date(date).toLocaleDateString('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
++
+ export function generateStaticParams() {
+   return articles.map(({ slug }) => ({ slug }))
+ }
+@@ -16,26 +22,44 @@ export function generateStaticParams() {
+ export async function generateMetadata({ params }: Props): Promise<Metadata> {
+   const { slug } = await params
+   const a = articles.find((a) => a.slug === slug)
+-  return a
+-    ? pageMetadata(a.title, a.excerpt, `/journal/${slug}`)
+-    : { title: 'Article introuvable', robots: { index: false } }
++  if (!a) return { title: 'Article introuvable', robots: { index: false } }
++  const metadata = pageMetadata(a.title, a.excerpt, `/journal/${slug}`)
++  const src = image(a.image)
++  return {
++    ...metadata,
++    openGraph: {
++      ...metadata.openGraph,
++      type: 'article',
++      publishedTime: a.date,
++      modifiedTime: a.updated ?? a.date,
++      ...(src ? { images: [{ url: src, alt: a.alt }] } : {}),
++    },
++  }
+ }
+ 
+ export default async function ArticlePage({ params }: Props) {
+   const { slug } = await params
+   const a = articles.find((a) => a.slug === slug)
+   if (!a) notFound()
++  const url = `${site}/journal/${slug}`
++  const src = image(a.image)
+   return (
+     <Page title={a.title}>
+       <JsonLd
+         data={{
+           '@context': 'https://schema.org',
+-          '@type': 'Article',
++          '@type': 'BlogPosting',
+           headline: a.title,
++          description: a.excerpt,
++          image: src ? [site + src] : undefined,
+           datePublished: a.date,
++          dateModified: a.updated ?? a.date,
++          wordCount: wordCount(a),
+           inLanguage: 'fr-MA',
+-          author: { '@type': 'Organization', name: 'ZAYANE', url: `${site}/a-propos` },
+-          mainEntityOfPage: `${site}/journal/${slug}`,
++          author: { '@type': 'Organization', name: brand, url: `${site}/a-propos` },
++          publisher: { '@id': organizationId },
++          mainEntityOfPage: { '@type': 'WebPage', '@id': url },
++          url,
+         }}
+       />
+       <JsonLd
+@@ -49,18 +73,16 @@ export default async function ArticlePage({ params }: Props) {
+         <Link href="/a-propos" className="underline">
+           ZAYANE
+         </Link>{' '}
+-        ·{' '}
+-        <time dateTime={a.date}>
+-          {new Date(a.date).toLocaleDateString('fr-FR', { dateStyle: 'long' })}
+-        </time>
++        · <time dateTime={a.date}>{longDate(a.date)}</time>
++        {a.updated && a.updated !== a.date && (
++          <>
++            {' '}
++            · Mis à jour le <time dateTime={a.updated}>{longDate(a.updated)}</time>
++          </>
++        )}
+       </p>
+-      <Photo file={a.image} alt={a.alt} ratio="aspect-video" className="mt-4" />
+-      {a.sections.map((s) => (
+-        <section key={s.heading}>
+-          <h2>{s.heading}</h2>
+-          <p>{s.text}</p>
+-        </section>
+-      ))}
++      <Photo file={a.image} alt={a.alt} ratio="aspect-video" className="mt-4 mb-6" />
++      <ArticleBody article={a} />
+       <Link href="/journal" className="btn mt-10">
+         Tous les articles
+       </Link>
+diff --git a/app/(site)/journal/page.tsx b/app/(site)/journal/page.tsx
+index 80f0045..ae4725f 100644
+--- a/app/(site)/journal/page.tsx
++++ b/app/(site)/journal/page.tsx
+@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/seo'
+ 
+ export const metadata = pageMetadata(
+   'Journal et conseils',
+-  'Guides pour choisir et entretenir un sac de voyage, et idées de week-end au Maroc.',
++  'Conseils pour choisir, offrir et entretenir un sac de voyage en cuir, dimensions des bagages cabine et idées de week-end au Maroc.',
+   '/journal',
+ )
+ 
+diff --git a/app/sitemap.ts b/app/sitemap.ts
+index e75518e..811f444 100644
+--- a/app/sitemap.ts
++++ b/app/sitemap.ts
+@@ -26,6 +26,12 @@ const images: Record<string, string[]> = {
+   ...Object.fromEntries(articles.map((a) => [`/journal/${a.slug}`, urls([a.image])])),
+ }
+ 
++/** Articles : date de mise à jour de l’article ; autres pages : date du build. */
++function lastModified(path: string) {
++  const article = articles.find((a) => `/journal/${a.slug}` === path)
++  return article ? new Date(article.updated ?? article.date) : built
++}
++
+ export default function sitemap(): MetadataRoute.Sitemap {
+   return [
+     '/',
+@@ -44,7 +50,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
+     ...articles.map((a) => `/journal/${a.slug}`),
+   ].map((path) => ({
+     url: site + path,
+-    lastModified: built,
++    lastModified: lastModified(path),
+     changeFrequency: path === '/' ? 'weekly' : 'monthly',
+     priority: path === '/' ? 1 : path.startsWith('/collection') ? 0.9 : 0.6,
+     ...(images[path]?.length ? { images: images[path] } : {}),
+diff --git a/components/home/Journal.tsx b/components/home/Journal.tsx
+index 3ca9740..41559d5 100644
+--- a/components/home/Journal.tsx
++++ b/components/home/Journal.tsx
+@@ -5,7 +5,7 @@ import Section from '../ui/Section'
+ export default function Journal() {
+   return (
+     <Section title="Journal et conseils">
+-      <ArticleList />
++      <ArticleList limit={3} />
+       <Link href="/journal" className="btn mt-10">
+         Tous les articles
+       </Link>
+diff --git a/components/ui/ArticleBody.tsx b/components/ui/ArticleBody.tsx
+new file mode 100644
+index 0000000..7ce191a
+--- /dev/null
++++ b/components/ui/ArticleBody.tsx
+@@ -0,0 +1,133 @@
++import Link from 'next/link'
++import { Fragment, type ReactNode } from 'react'
++import { formatPrice, products } from '@/lib/catalogue'
++import type { Article, Block } from '@/lib/journal'
++import Photo from './Photo'
++
++/** Transforme [libellé](/chemin) en lien interne et **texte** en gras. */
++export function RichText({ text }: { text: string }) {
++  const parts: ReactNode[] = []
++  const pattern = /\[([^\]]+)\]\((\/[^)\s]*)\)|\*\*([^*]+)\*\*/g
++  let last = 0
++  for (const match of text.matchAll(pattern)) {
++    const index = match.index ?? 0
++    if (index > last) parts.push(text.slice(last, index))
++    parts.push(
++      match[1] ? (
++        <Link key={index} href={match[2]} className="underline underline-offset-4">
++          {match[1]}
++        </Link>
++      ) : (
++        <strong key={index}>{match[3]}</strong>
++      ),
++    )
++    last = index + match[0].length
++  }
++  if (last < text.length) parts.push(text.slice(last))
++  return parts.map((part, i) => <Fragment key={i}>{part}</Fragment>)
++}
++
++function ProductLinks({ slugs }: { slugs: string[] }) {
++  const items = slugs
++    .map((slug) => products.find((p) => p.slug === slug))
++    .filter((p) => p !== undefined)
++  return (
++    <ul className="mt-6 grid grid-cols-2 gap-4">
++      {items.map((p) => (
++        <li key={p.slug}>
++          <Link href={`/collection/${p.slug}`} className="block">
++            <Photo
++              file={p.photo}
++              alt={`${p.model}, ${p.seoTitle.toLowerCase()}`}
++              ratio="aspect-[4/3]"
++              fit="contain"
++              sizes="(min-width: 768px) 24rem, 50vw"
++            />
++            <span className="mt-2 block font-serif text-xl">{p.model}</span>
++            <span className="block text-sm">{formatPrice(p.price)}</span>
++            <span className="mt-1 block text-sm underline underline-offset-4">Voir le sac</span>
++          </Link>
++        </li>
++      ))}
++    </ul>
++  )
++}
++
++function BlockView({ block }: { block: Block }) {
++  if ('p' in block)
++    return (
++      <p>
++        <RichText text={block.p} />
++      </p>
++    )
++  if ('list' in block)
++    return (
++      <ul className="mt-3 list-disc space-y-2 pl-5">
++        {block.list.map((item) => (
++          <li key={item}>
++            <RichText text={item} />
++          </li>
++        ))}
++      </ul>
++    )
++  if ('table' in block)
++    return (
++      <div className="mt-4 overflow-x-auto">
++        <table className="w-full min-w-[32rem] border-collapse text-left text-sm">
++          <caption className="mb-2 text-left text-ink/70">{block.table.caption}</caption>
++          <thead>
++            <tr>
++              {block.table.head.map((cell) => (
++                <th key={cell} scope="col" className="border-b border-ink/30 p-2 align-bottom">
++                  {cell}
++                </th>
++              ))}
++            </tr>
++          </thead>
++          <tbody>
++            {block.table.rows.map((row, r) => (
++              <tr key={r}>
++                {row.map((cell, c) =>
++                  c === 0 ? (
++                    <th key={c} scope="row" className="border-b border-ink/10 p-2 font-medium">
++                      {cell}
++                    </th>
++                  ) : (
++                    <td key={c} className="border-b border-ink/10 p-2">
++                      {cell}
++                    </td>
++                  ),
++                )}
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++    )
++  return <ProductLinks slugs={block.products} />
++}
++
++export default function ArticleBody({ article }: { article: Article }) {
++  return (
++    <>
++      {article.intro && (
++        <p className="text-lg">
++          <RichText text={article.intro} />
++        </p>
++      )}
++      {article.sections.map((s) => (
++        <section key={s.heading}>
++          <h2>{s.heading}</h2>
++          {s.text && (
++            <p>
++              <RichText text={s.text} />
++            </p>
++          )}
++          {s.blocks?.map((block, i) => (
++            <BlockView key={i} block={block} />
++          ))}
++        </section>
++      ))}
++    </>
++  )
++}
+diff --git a/components/ui/ArticleList.tsx b/components/ui/ArticleList.tsx
+index c48202c..7fdcb59 100644
+--- a/components/ui/ArticleList.tsx
++++ b/components/ui/ArticleList.tsx
+@@ -2,10 +2,17 @@ import Link from 'next/link'
+ import { articles } from '@/lib/journal'
+ import Photo from './Photo'
+ 
+-export default function ArticleList({ heading: Heading = 'h3' }: { heading?: 'h2' | 'h3' }) {
++export default function ArticleList({
++  heading: Heading = 'h3',
++  limit,
++}: {
++  heading?: 'h2' | 'h3'
++  /** Nombre maximal d’articles (les plus récents d’abord) */
++  limit?: number
++}) {
+   return (
+     <ul className="grid gap-10 md:grid-cols-3 md:gap-8">
+-      {articles.map((a) => (
++      {articles.slice(0, limit).map((a) => (
+         <li key={a.slug}>
+           <Link href={`/journal/${a.slug}`} className="block">
+             <Photo
+diff --git a/lib/journal.ts b/lib/journal.ts
+index f568e7f..4a4dc89 100644
+--- a/lib/journal.ts
++++ b/lib/journal.ts
+@@ -1,33 +1,348 @@
++import { formatPrice, products, type Product } from './catalogue'
++import { business } from './config'
++
++/**
++ * Contenu d’un article.
++ * Dans le texte, [libellé](/chemin) devient un lien interne et **texte** passe en gras.
++ */
++export type Block =
++  | { p: string }
++  | { list: string[] }
++  | { table: { caption: string; head: string[]; rows: string[][] } }
++  /** Encadré avec les sacs cités (slugs du catalogue). */
++  | { products: string[] }
++
+ export type Article = {
+   slug: string
+   title: string
+   excerpt: string
+   image: string
+   alt: string
++  /** Date de publication (AAAA-MM-JJ) */
+   date: string
+-  sections: { heading: string; text: string }[]
++  /** Date de la dernière mise à jour importante, si différente */
++  updated?: string
++  intro?: string
++  sections: { heading: string; text?: string; blocks?: Block[] }[]
++}
++
++const bySlug = (slug: string) => {
++  const product = products.find((p) => p.slug === slug)
++  if (!product) throw new Error(`Produit inconnu dans lib/journal.ts : ${slug}`)
++  return product
+ }
++const vintage = bySlug('sac-voyage-cuir-vintage')
++const heritage = bySlug('sac-voyage-cuir-heritage')
++const atlas = bySlug('sac-voyage-cuir-atlas')
++const cognac = bySlug('sac-voyage-cuir-cognac')
++const link = (p: Product) => `[${p.model}](/collection/${p.slug})`
++const prices = products.map((p) => p.price)
++const priceRange = `de ${formatPrice(Math.min(...prices))} à ${formatPrice(Math.max(...prices))}`
++const returnDays = business.returns?.days
++
++/**
++ * Texte affiché quand une dimension manque encore dans lib/catalogue.ts.
++ * À COMPLÉTER : ajouter `size` (dimensions et capacité) au Vintage et au Cognac ;
++ * les tableaux des articles se mettent à jour tout seuls.
++ */
++export const missingSize = 'Bientôt indiquées, demandez-les-nous sur WhatsApp'
++
++/* ---------- Bagage cabine : règles relevées sur les sites des compagnies ---------- */
++
++type CabinRule = { airline: string; label: string; dims: [number, number, number]; weight: string }
++
++/** À revoir de temps en temps : les compagnies changent leurs règles. */
++export const cabinRulesCheckedOn = '16 décembre 2026'
++export const cabinRules: CabinRule[] = [
++  {
++    airline: 'Royal Air Maroc',
++    label: 'Bagage cabine',
++    dims: [55, 40, 25],
++    weight: '10 kg en économie, 12 kg en affaires',
++  },
++  { airline: 'Royal Air Maroc', label: 'Accessoire personnel', dims: [40, 30, 15], weight: '2 kg' },
++  { airline: 'Air Arabia', label: 'Bagage cabine', dims: [55, 40, 20], weight: '7 kg' },
++  { airline: 'Air Arabia', label: 'Objet personnel', dims: [33, 25, 20], weight: '3 kg' },
++  {
++    airline: 'Ryanair',
++    label: 'Petit sac gratuit',
++    dims: [40, 30, 20],
++    weight: 'Non précisé',
++  },
++  { airline: 'Ryanair', label: 'Bagage cabine Priority', dims: [55, 40, 20], weight: '10 kg' },
++  { airline: 'easyJet', label: 'Petit sac gratuit', dims: [45, 36, 20], weight: '15 kg' },
++  { airline: 'easyJet', label: 'Grand bagage cabine', dims: [56, 45, 25], weight: '15 kg' },
++]
++
++const cm = (d: number[]) => `${d.join(' × ')} cm`
++
++/** Dimensions d’un sac en cm, du plus grand au plus petit côté (ex. « 50 × 28 × 25 cm »). */
++function parseSize(text?: string): number[] | null {
++  const n = text?.match(/\d+(?:[.,]\d+)?/g)?.map((x) => Number(x.replace(',', '.')))
++  return n && n.length === 3 ? n.sort((a, b) => b - a) : null
++}
++
++/** Compare un sac aux limites d’une compagnie, côté par côté. */
++function fitText(size: number[], rule: CabinRule) {
++  const limit = [...rule.dims].sort((a, b) => b - a)
++  const max = Math.max(...size.map((s, i) => s - limit[i]))
++  return max <= 0 ? 'Oui' : `Non, ${max} cm de trop`
++}
++
++/** Bagages qui vont dans le coffre ou sous le siège (sans les petits accessoires). */
++const bagRules = cabinRules.filter((r) => !r.label.endsWith('personnel'))
++
++/** Seuls les sacs dont les dimensions sont connues apparaissent dans le tableau. */
++const fitRows = products.flatMap((p) => {
++  const size = parseSize(p.size?.dimensions)
++  return size
++    ? [[`${p.model} (${p.size?.dimensions})`, ...bagRules.map((r) => fitText(size, r))]]
++    : []
++})
++
++const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
++
++/* ---------- Articles (du plus récent au plus ancien) ---------- */
+ 
+ export const articles: Article[] = [
++  {
++    slug: 'sac-cabine-cuir-dimensions',
++    title: 'Sac cabine en cuir : quelles dimensions pour voyager en avion ?',
++    excerpt:
++      'Dimensions et poids autorisés en cabine chez Royal Air Maroc, Air Arabia, Ryanair et easyJet, et les sacs en cuir ZAYANE qui passent.',
++    image: 'zayane-aeroport.webp',
++    alt: 'Sac de voyage en cuir et tissage rouge avec un passeport, dans un aéroport',
++    date: '2026-12-16',
++    intro:
++      'Partir avec un seul sac en cabine fait gagner du temps à l’arrivée. Encore faut-il que le sac respecte les dimensions de la compagnie. Voici les règles des compagnies les plus utilisées au départ du Maroc, et ce qu’elles veulent dire pour un sac de voyage en cuir.',
++    sections: [
++      {
++        heading: 'Quelles dimensions acceptent les compagnies ?',
++        blocks: [
++          {
++            p: `Chaque compagnie fixe ses propres limites, poignées et poches comprises. Ces chiffres ont été relevés sur les sites des compagnies le ${cabinRulesCheckedOn}. Ils changent souvent : vérifiez-les sur votre réservation avant chaque vol.`,
++          },
++          {
++            table: {
++              caption: `Bagages en cabine, règles relevées le ${cabinRulesCheckedOn}`,
++              head: ['Compagnie', 'Bagage', 'Dimensions maximales', 'Poids maximal'],
++              rows: cabinRules.map((r) => [r.airline, r.label, cm(r.dims), r.weight]),
++            },
++          },
++          {
++            p: 'Chez Ryanair et easyJet, le grand bagage cabine est une option payante. Le petit sac gratuit doit tenir sous le siège devant vous.',
++          },
++        ],
++      },
++      {
++        heading: 'Les sacs ZAYANE passent-ils en cabine ?',
++        blocks: [
++          {
++            p: 'Le tableau compare les dimensions de nos sacs aux limites de chaque compagnie, côté par côté. Il ne montre que les sacs dont les dimensions sont déjà indiquées sur leur fiche.',
++          },
++          {
++            table: {
++              caption: 'Sacs ZAYANE et bagage cabine',
++              head: ['Sac', ...bagRules.map((r) => `${r.airline}, ${lowerFirst(r.label)}`)],
++              rows: fitRows,
++            },
++          },
++          {
++            p: `Le ${link(heritage)} et l’${link(atlas)} mesurent ${heritage.size?.dimensions ?? missingSize.toLowerCase()}, pour ${heritage.size?.capacity ?? 'une capacité à préciser'}. Ils respectent le bagage cabine de Royal Air Maroc et le grand bagage cabine d’easyJet. Chez Air Arabia et avec l’option Priority de Ryanair, ils dépassent de 5 cm en profondeur : un sac souple peu rempli se tasse, mais c’est l’agent d’embarquement qui décide.`,
++          },
++          {
++            p: `Pour le ${link(vintage)} et le ${link(cognac)}, les dimensions seront bientôt indiquées sur leurs fiches. En attendant, demandez-les-nous sur WhatsApp avant de réserver votre vol.`,
++          },
++        ],
++      },
++      {
++        heading: 'Pourquoi un sac souple en cuir plutôt qu’une valise cabine ?',
++        blocks: [
++          {
++            list: [
++              'Pas de roulettes ni de poignée télescopique : tout le volume autorisé sert à vos affaires.',
++              'Un sac souple entre plus facilement dans un coffre à bagages déjà chargé ou dans le gabarit de mesure.',
++              'Il se porte à la main ou à l’épaule avec la bandoulière, dans les escaliers comme dans le train.',
++              'Le même sac sert pour la voiture, le train et le week-end, pas seulement pour l’avion.',
++            ],
++          },
++          {
++            p: 'Une valise rigide protège mieux les objets fragiles. Pour quelques jours de vêtements, un sac de voyage en cuir est plus simple à porter et à ranger.',
++          },
++        ],
++      },
++      {
++        heading: 'Comment éviter les mauvaises surprises à l’aéroport ?',
++        blocks: [
++          {
++            list: [
++              'Mesurez le sac une fois rempli : un sac souple trop chargé gagne quelques centimètres.',
++              'Pesez-le avec un pèse-bagage : le poids du sac vide compte dans la limite.',
++              'Gardez vos papiers, votre chargeur et vos médicaments dans une poche facile à ouvrir.',
++              'Relisez les règles de bagages sur votre billet, surtout pour un tarif sans bagage ou une compagnie que vous prenez pour la première fois.',
++            ],
++          },
++        ],
++      },
++      {
++        heading: 'Les sacs cités dans cet article',
++        blocks: [{ products: [heritage.slug, atlas.slug, vintage.slug, cognac.slug] }],
++      },
++    ],
++  },
++  {
++    slug: 'idee-cadeau-homme-maroc',
++    title: 'Idée cadeau homme au Maroc : offrir un sac de voyage en cuir',
++    excerpt:
++      'Anniversaire, Aïd, diplôme ou mariage : comment choisir un sac de voyage en cuir à offrir, selon sa façon de voyager et votre budget.',
++    image: 'packaging.webp',
++    alt: 'Sac de voyage en cuir cognac dans un coffret noir à ruban doré',
++    date: '2026-12-16',
++    intro:
++      'Trouver un cadeau pour un homme qui a déjà tout n’est pas simple. Un sac de voyage en cuir sert pendant des années, à chaque déplacement, et le cuir gagne du caractère avec le temps. Voici comment choisir le bon modèle.',
++    sections: [
++      {
++        heading: 'Pour quelles occasions ?',
++        blocks: [
++          {
++            list: [
++              'Un anniversaire, ou la fête des pères.',
++              'L’Aïd, quand on cherche un cadeau qui dure.',
++              'Un diplôme, un premier emploi ou une promotion qui annonce des déplacements.',
++              'Un mariage ou des fiançailles, pour le voyage de noces.',
++              'Un départ à la retraite, pour les voyages qui commencent.',
++            ],
++          },
++        ],
++      },
++      {
++        heading: 'Quel sac selon sa façon de voyager ?',
++        blocks: [
++          {
++            p: `**Il voyage souvent pour le travail.** Le ${link(cognac)} est en cuir de chèvre couleur cognac, souple et léger, avec une poche extérieure zippée et un intérieur doublé. Il garde une allure sobre en réunion comme à l’hôtel.`,
++          },
++          {
++            p: `**Il part en week-end ou fait du sport.** Le ${link(vintage)} est en cuir de vache au style vintage, avec des poignées renforcées, une bandoulière réglable et amovible et des poches latérales.`,
++          },
++          {
++            p: `**Il aime l’artisanat marocain.** Le ${link(heritage)} associe le cuir à un tissage marocain aux motifs géométriques rouges. L’${link(atlas)} marie un cuir camel et un tissu berbère aux motifs amazighs, et convient aussi à une femme.`,
++          },
++        ],
++      },
++      {
++        heading: 'Quel budget prévoir ?',
++        blocks: [
++          {
++            p: `Nos sacs de voyage en cuir véritable coûtent ${priceRange}. La livraison est gratuite partout au Maroc.`,
++          },
++          {
++            table: {
++              caption: 'Prix des sacs ZAYANE',
++              head: ['Sac', 'Matière', 'Prix'],
++              rows: products.map((p) => [p.model, p.material, formatPrice(p.price)]),
++            },
++          },
++        ],
++      },
++      {
++        heading: 'Comment l’offrir sans se tromper ?',
++        blocks: [
++          {
++            p: 'Le paiement se fait à la livraison. Pour garder la surprise, faites livrer le sac à votre adresse puis offrez-le vous-même : c’est la personne qui reçoit le colis qui le paie.',
++          },
++          {
++            p: `${business.shipping.timeframe} Vous vérifiez le sac devant le livreur avant de payer, et s’il ne vous convient pas, vous le lui rendez sans frais.${returnDays ? ` Vous avez ensuite ${returnDays} jours pour changer d’avis, comme l’explique notre [politique de remboursement](/politique-de-remboursement).` : ''}`,
++          },
++          {
++            p: 'Ajoutez une carte avec un petit mot et, pourquoi pas, l’idée d’un premier voyage à faire ensemble : le sac devient le début de l’histoire.',
++          },
++        ],
++      },
++      {
++        heading: 'Les sacs cités dans cet article',
++        blocks: [{ products: [cognac.slug, vintage.slug, heritage.slug, atlas.slug] }],
++      },
++    ],
++  },
+   {
+     slug: 'choisir-son-sac-de-voyage',
+-    title: 'Comment choisir son sac de voyage ?',
+-    excerpt: 'Durée du séjour, usage et organisation : les trois critères à regarder.',
++    title: 'Quel sac de voyage en cuir choisir ? Le guide pour bien acheter',
++    excerpt:
++      'Durée du voyage, type de cuir, finitions et budget : les critères pour choisir un sac de voyage en cuir qui vous accompagnera longtemps.',
+     image: 'blog-choisir-sac.webp',
+     alt: 'Sac de voyage en cuir cognac sur un muret à Marrakech',
+     date: '2026-12-10',
++    updated: '2026-12-16',
++    intro:
++      'Un sac de voyage en cuir s’achète pour des années. Avant de choisir, posez-vous quatre questions : combien de jours partez-vous, quel cuir vous convient, quelles finitions vous seront utiles et quel style vous ressemble.',
+     sections: [
+       {
+         heading: 'Pour combien de jours partez-vous ?',
+-        text: 'Listez ce que vous emportez réellement pour un séjour type, puis choisissez le volume qui le contient sans forcer sur les fermetures.',
++        blocks: [
++          {
++            p: 'Listez ce que vous emportez pour un séjour type, puis choisissez le volume qui le contient sans forcer sur la fermeture. Un sac trop plein s’use plus vite et se porte mal.',
++          },
++          {
++            p: `Pour un week-end ou un court séjour, un sac d’une trentaine de litres suffit souvent. Le ${link(heritage)} et l’${link(atlas)} offrent ${heritage.size?.capacity ?? 'une capacité à préciser'}. Si vous prenez l’avion, lisez aussi notre article sur les [dimensions des sacs cabine](/journal/sac-cabine-cuir-dimensions).`,
++          },
++        ],
++      },
++      {
++        heading: 'Cuir de vache ou cuir de chèvre ?',
++        blocks: [
++          {
++            p: `Le cuir de vache est épais et résistant. Il se patine avec le temps et supporte bien les voyages répétés : c’est le cuir du ${link(vintage)}, du ${link(heritage)} et de l’${link(atlas)}.`,
++          },
++          {
++            p: `Le cuir de chèvre est plus fin, plus souple et plus léger. C’est le cuir du ${link(cognac)}, pensé pour les voyages d’affaires et les déplacements fréquents.`,
++          },
++          {
++            p: 'Dans tous les cas, choisissez du cuir véritable : il dure plus longtemps que le cuir synthétique et prend du caractère au lieu de se craqueler.',
++          },
++        ],
++      },
++      {
++        heading: 'Quelles finitions regarder ?',
++        blocks: [
++          {
++            list: [
++              'Des poignées solides : ce sont elles qui portent tout le poids.',
++              'Une bandoulière réglable et amovible, pour avoir les mains libres en gare ou à l’aéroport.',
++              'Une fermeture zippée qui ferme bien tout le sac.',
++              'Des poches extérieures pour les papiers et le téléphone, et une doublure intérieure qui protège vos affaires.',
++            ],
++          },
++          {
++            p: `Le ${link(vintage)} a des poignées renforcées, une bandoulière amovible et des poches latérales. L’${link(atlas)} a une fermeture à double curseur et des poches latérales zippées. Le ${link(cognac)} a une poche extérieure zippée et un intérieur doublé avec poche zippée.`,
++          },
++        ],
+       },
+       {
+-        heading: 'Quel usage au quotidien ?',
+-        text: 'Pour un déplacement professionnel, privilégiez une ligne sobre. Pour combiner sport et voyage, un compartiment chaussures séparé protège vos vêtements.',
++        heading: 'Quel style pour quel usage ?',
++        blocks: [
++          {
++            p: `Pour le travail, une ligne sobre en cuir uni passe partout : ${link(vintage)} ou ${link(cognac)}. Pour un sac qui raconte le Maroc, le ${link(heritage)} et l’${link(atlas)} associent le cuir à un tissage traditionnel.`,
++          },
++          {
++            table: {
++              caption: 'Les sacs ZAYANE en un coup d’œil',
++              head: ['Sac', 'Matière', 'Idéal pour', 'Prix'],
++              rows: products.map((p) => [p.model, p.material, p.usage, formatPrice(p.price)]),
++            },
++          },
++        ],
+       },
+       {
+-        heading: 'Le sac est-il accepté en cabine ?',
+-        text: "Les dimensions et poids autorisés changent d'une compagnie aérienne à l'autre. Vérifiez les règles de la vôtre avant de partir.",
++        heading: 'Quel budget pour un sac de voyage en cuir au Maroc ?',
++        blocks: [
++          {
++            p: `Chez ZAYANE, nos sacs coûtent ${priceRange}, avec la livraison gratuite partout au Maroc et le paiement à la livraison. Vous vérifiez le sac devant le livreur avant de payer. Pour le garder beau, suivez nos conseils d’[entretien du cuir](/journal/entretenir-son-sac-en-cuir).`,
++          },
++        ],
++      },
++      {
++        heading: 'Nos sacs de voyage en cuir',
++        blocks: [{ products: products.map((p) => p.slug) }],
+       },
+     ],
+   },
+@@ -76,3 +391,24 @@ export const articles: Article[] = [
+     ],
+   },
+ ]
++
++/** Texte sans liens ni gras. */
++export const plain = (text: string) =>
++  text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1')
++
++/** Nombre de mots d’un article, pour les données structurées. */
++export const wordCount = (a: Article) =>
++  [
++    a.intro ?? '',
++    ...a.sections.flatMap((s) => [
++      s.heading,
++      s.text ?? '',
++      ...(s.blocks ?? []).flatMap((b) =>
++        'p' in b ? [b.p] : 'list' in b ? b.list : 'table' in b ? b.table.rows.flat() : [],
++      ),
++    ]),
++  ]
++    .map(plain)
++    .join(' ')
++    .split(/\s+/)
++    .filter(Boolean).length
+-- 
+2.43.0
+

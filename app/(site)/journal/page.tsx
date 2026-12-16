@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/seo'
 
 export const metadata = pageMetadata(
   'Journal et conseils',
-  'Guides pour choisir et entretenir un sac de voyage, et idées de week-end au Maroc.',
+  'Conseils pour choisir, offrir et entretenir un sac de voyage en cuir, dimensions des bagages cabine et idées de week-end au Maroc.',
   '/journal',
 )
 
