@@ -474,16 +474,16 @@ body:has(.order-dialog[open]) {
   width: min(100%, 17rem);
   min-height: 54px;
   gap: 0.75rem;
-  border: 1px solid #65d9b6;
+  border: 1px solid #ffe2a1;
   border-radius: 0.65rem;
-  background: linear-gradient(110deg, #00614d, #008060);
-  color: #fff;
+  background: linear-gradient(110deg, #efa536, #ffda80 52%, #f1a534);
+  color: #291504;
   font-size: 1.0625rem;
   font-weight: 700;
   box-shadow: 0 5px 20px #15090066;
 }
 .hero-order:hover {
-  background: #005c46;
+  background: #ffda80;
 }
 .hero-order:focus-visible {
   outline: 3px solid white;

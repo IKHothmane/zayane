@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { ShoppingBag } from 'lucide-react'
 import { useRef } from 'react'
 import { openOrder, useCart } from '@/lib/store'
 import Icon from './Icon'
@@ -19,7 +20,7 @@ export function CartLink() {
       className="icon-btn relative"
       aria-label={`Panier : ${count} article(s)`}
     >
-      <Icon name="bag" />
+      <ShoppingBag size={20} aria-hidden />
       {count > 0 && (
         <span className="absolute top-0 right-0 min-w-4 rounded-full bg-cognac px-1 text-center text-[10px] text-white">
           {count}
