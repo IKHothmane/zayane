@@ -13,13 +13,23 @@
  */
 const SECRET = 'zayane26' // = mot de passe de /zayane ; ne jamais laisser vide
 const SHEET = 'Commandes'
-const HEADERS = ['Date', 'N° commande', 'Statut', 'Nom', 'Téléphone', 'Ville et adresse', 'Produits', 'Quantité totale', 'Total (DH)']
+const HEADERS = [
+  'Date',
+  'N° commande',
+  'Statut',
+  'Nom',
+  'Téléphone',
+  'Ville et adresse',
+  'Produits',
+  'Quantité totale',
+  'Total (DH)',
+]
 const STATUTS = {
-  'Nouvelle': '#FFF2CC',
+  Nouvelle: '#FFF2CC',
   'En attente': '#FCE5CD',
-  'Confirmée': '#CFE2F3',
-  'Livrée': '#D9EAD3',
-  'Annulée': '#F4CCCC',
+  Confirmée: '#CFE2F3',
+  Livrée: '#D9EAD3',
+  Annulée: '#F4CCCC',
 }
 const STATUT_COL = 3
 
@@ -30,15 +40,27 @@ function sheet_() {
 
 function installer() {
   const sh = sheet_()
-  sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#4B2918').setFontColor('#FFFFFF')
+  sh.getRange(1, 1, 1, HEADERS.length)
+    .setValues([HEADERS])
+    .setFontWeight('bold')
+    .setBackground('#4B2918')
+    .setFontColor('#FFFFFF')
   sh.setFrozenRows(1)
-  const rule = SpreadsheetApp.newDataValidation().requireValueInList(Object.keys(STATUTS), true).setAllowInvalid(false).build()
-  sh.getRange(2, STATUT_COL, sh.getMaxRows() - 1, 1).clearDataValidations().setDataValidation(rule)
+  const rule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(Object.keys(STATUTS), true)
+    .setAllowInvalid(false)
+    .build()
+  sh.getRange(2, STATUT_COL, sh.getMaxRows() - 1, 1)
+    .clearDataValidations()
+    .setDataValidation(rule)
   sh.setColumnWidths(1, HEADERS.length, 130)
   sh.setColumnWidth(6, 280)
   sh.setColumnWidth(7, 320)
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t))
-  ScriptApp.newTrigger('surModification').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create()
+  ScriptApp.newTrigger('surModification')
+    .forSpreadsheet(SpreadsheetApp.getActive())
+    .onEdit()
+    .create()
   // Mise en forme des nouvelles commandes « derrière » : le site n'attend que l'insertion de la ligne.
   ScriptApp.newTrigger('formater').timeBased().everyMinutes(1).create()
 }
@@ -51,12 +73,16 @@ function formater() {
   const sh = sheet_()
   const n = Math.min(sh.getLastRow() - 1, 20)
   if (n < 1) return
-  const rule = SpreadsheetApp.newDataValidation().requireValueInList(Object.keys(STATUTS), true).setAllowInvalid(false).build()
+  const rule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(Object.keys(STATUTS), true)
+    .setAllowInvalid(false)
+    .build()
   sh.getRange(2, 1, n, HEADERS.length).setVerticalAlignment('top')
   sh.getRange(2, 7, n, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP)
   sh.getRange(2, STATUT_COL, n, 1).clearDataValidations().setDataValidation(rule)
   const statuts = sh.getRange(2, STATUT_COL, n, 1).getValues()
-  for (let i = 0; i < n; i++) sh.getRange(2 + i, 1, 1, HEADERS.length).setBackground(STATUTS[statuts[i][0]] || null)
+  for (let i = 0; i < n; i++)
+    sh.getRange(2 + i, 1, 1, HEADERS.length).setBackground(STATUTS[statuts[i][0]] || null)
 }
 
 /** Colore toute la ligne selon le statut. */
@@ -76,8 +102,14 @@ function surModification(e) {
 function doGet(e) {
   try {
     const p = (e && e.parameter) || {}
-    if (!SECRET || SECRET === 'CHANGEZ-MOI') return json_({ ok: false, error: 'SECRET non défini dans le script (remplacez CHANGEZ-MOI par votre mot de passe, puis redéployez une nouvelle version)' })
-    if (p.secret !== SECRET) return json_({ ok: false, error: 'la clé du script est différente du mot de passe du site' })
+    if (!SECRET || SECRET === 'CHANGEZ-MOI')
+      return json_({
+        ok: false,
+        error:
+          'SECRET non défini dans le script (remplacez CHANGEZ-MOI par votre mot de passe, puis redéployez une nouvelle version)',
+      })
+    if (p.secret !== SECRET)
+      return json_({ ok: false, error: 'la clé du script est différente du mot de passe du site' })
     if (p.action !== 'list') return json_({ ok: true })
     const sh = sheet_()
     const n = sh.getLastRow() - 1
@@ -85,8 +117,15 @@ function doGet(e) {
     const orders = rows
       .filter((r) => r[1])
       .map((r) => ({
-        date: r[0], id: r[1], statut: r[2], name: r[3], phone: r[4], address: r[5],
-        produits: r[6], qte: Number(r[7]) || 0, total: Number(String(r[8]).replace(/\s/g, '')) || 0,
+        date: r[0],
+        id: r[1],
+        statut: r[2],
+        name: r[3],
+        phone: r[4],
+        address: r[5],
+        produits: r[6],
+        qte: Number(r[7]) || 0,
+        total: Number(String(r[8]).replace(/\s/g, '')) || 0,
       }))
     return json_({ ok: true, orders: orders })
   } catch (err) {
@@ -97,8 +136,10 @@ function doGet(e) {
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents)
-    if (!SECRET || SECRET === 'CHANGEZ-MOI') return json_({ ok: false, error: 'SECRET non défini dans le script' })
-    if (d.secret !== SECRET) return json_({ ok: false, error: 'la clé du script est différente du mot de passe du site' })
+    if (!SECRET || SECRET === 'CHANGEZ-MOI')
+      return json_({ ok: false, error: 'SECRET non défini dans le script' })
+    if (d.secret !== SECRET)
+      return json_({ ok: false, error: 'la clé du script est différente du mot de passe du site' })
     const sh = sheet_()
     if (sh.getLastRow() < 1) installer()
     // Changement de statut depuis la page d'administration du site.
@@ -113,14 +154,18 @@ function doPost(e) {
       }
       return json_({ ok: false, error: 'commande introuvable' })
     }
-    const produits = d.items.map((i) => i.qty + ' × ' + i.produit + ' (' + i.prix + ' DH)').join('\n')
+    const produits = d.items
+      .map((i) => i.qty + ' × ' + i.produit + ' (' + i.prix + ' DH)')
+      .join('\n')
     const qte = d.items.reduce((s, i) => s + i.qty, 0)
     const date = Utilities.formatDate(new Date(d.date), 'Africa/Casablanca', 'dd/MM/yyyy HH:mm')
     // La commande la plus récente en premier : insertion juste sous l'en-tête. Rien d'autre ici (rapidité) :
     // la mise en forme est faite ensuite par `formater`. L'apostrophe force le texte (garde le 0 du téléphone, bloque les formules).
     const t = (v) => "'" + String(v)
     sh.insertRowBefore(2)
-    sh.getRange(2, 1, 1, HEADERS.length).setValues([[t(date), t(d.id), 'Nouvelle', t(d.name), t(d.phone), t(d.address), produits, qte, d.total]])
+    sh.getRange(2, 1, 1, HEADERS.length).setValues([
+      [t(date), t(d.id), 'Nouvelle', t(d.name), t(d.phone), t(d.address), produits, qte, d.total],
+    ])
     PropertiesService.getScriptProperties().setProperty('aFormater', '1')
     return json_({ ok: true })
   } catch (err) {
@@ -129,5 +174,7 @@ function doPost(e) {
 }
 
 function json_(o) {
-  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(
+    ContentService.MimeType.JSON,
+  )
 }

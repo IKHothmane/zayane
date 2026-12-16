@@ -13,7 +13,10 @@ export type MailOrder = {
 }
 
 const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+  s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  )
 const dh = (n: number) => `${n.toLocaleString('fr-FR')} DH`
 
 /** Envoie un e-mail de nouvelle commande via Resend. Ne lève jamais d'erreur : la commande est déjà enregistrée. */
@@ -26,7 +29,9 @@ export async function sendOrderEmail(order: MailOrder) {
     .filter(Boolean)
   const from = getEnv('MAIL_FROM') || 'ZAYANE Commandes <commandes@zayane.ma>'
 
-  const lines = order.items.map((i) => `${i.qty} × ${i.produit} — ${dh(i.prix)} = ${dh(i.qty * i.prix)}`)
+  const lines = order.items.map(
+    (i) => `${i.qty} × ${i.produit} — ${dh(i.prix)} = ${dh(i.qty * i.prix)}`,
+  )
   const text = [
     `Nouvelle commande ${order.id}`,
     '',

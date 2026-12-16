@@ -18,7 +18,8 @@ export default function About() {
       />
       <p>
         ZAYANE est une marque de maroquinerie destinée au marché marocain, avec quatre modèles de
-        sacs de voyage : en cuir brun vintage, en cuir marron à panneau marocain rouge, en cuir brun et en cuir de vache avec tissage amazigh.
+        sacs de voyage : en cuir brun vintage, en cuir marron à panneau marocain rouge, en cuir brun
+        et en cuir de vache avec tissage amazigh.
       </p>
       <p>
         Notre ambition : associer une esthétique intemporelle, inspirée des motifs géométriques

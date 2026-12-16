@@ -7,6 +7,7 @@ export type Product = {
   short: string
   /** Photo de la fiche dans public/images/produits. Changer de nom à chaque nouvelle photo (cache). */
   photo: string
+  backdrop: string
   price: number
   description: string
   color: string
@@ -24,6 +25,7 @@ export type Product = {
 export const products: Product[] = [
   {
     slug: 'sac-voyage-cuir-vintage',
+    backdrop: 'fond-vintage-sans-lampe.webp',
     model: 'ZAYANE Vintage',
     seoTitle: 'Sac de voyage homme en cuir de vache vintage',
     seoDescription:
@@ -69,6 +71,7 @@ export const products: Product[] = [
   },
   {
     slug: 'sac-voyage-cuir-heritage',
+    backdrop: 'fond-cognac-sans-lampe.webp',
     model: 'ZAYANE Heritage',
     seoTitle: 'Sac de voyage en cuir de vache et tissage marocain',
     seoDescription:
@@ -110,6 +113,7 @@ export const products: Product[] = [
   },
   {
     slug: 'sac-voyage-cuir-atlas',
+    backdrop: 'fond-cognac-sans-lampe.webp',
     model: 'ZAYANE Atlas',
     seoTitle: 'Sac de voyage en cuir et tissu berbère amazigh',
     seoDescription:
@@ -155,6 +159,7 @@ export const products: Product[] = [
   },
   {
     slug: 'sac-voyage-cuir-cognac',
+    backdrop: 'fond-heritage.webp',
     model: 'ZAYANE Cognac',
     seoTitle: 'Sac de voyage homme en cuir de chèvre cognac',
     seoDescription:

@@ -22,10 +22,14 @@ export default function ProductPurchase({ slug, price }: { slug: string; price: 
           onChange={setRequested}
         />
       </div>
-      <form id="product-order" className={styles.purchaseBar} onSubmit={(event) => {
-        event.preventDefault()
-        orderNow(slug, quantity)
-      }}>
+      <form
+        id="product-order"
+        className={styles.purchaseBar}
+        onSubmit={(event) => {
+          event.preventDefault()
+          orderNow(slug, quantity)
+        }}
+      >
         <strong className={styles.mobilePrice}>{formatPrice(price * quantity)}</strong>
         <button type="submit" className={styles.buy}>
           <ShoppingBag size={18} aria-hidden />

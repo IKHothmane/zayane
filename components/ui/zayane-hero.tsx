@@ -57,16 +57,10 @@ export default function ZayaneHero() {
   const atmosphere = image('hero-patio.webp') ?? image('notre-histoire.webp')
 
   // Un fond par modèle : le fond du modèle affiché apparaît en fondu (voir zayane-product-selector).
-  const backdrops: Record<string, string> = {
-    'sac-voyage-cuir-vintage': 'fond-vintage-sans-lampe.webp',
-    'sac-voyage-cuir-heritage': 'fond-cognac-sans-lampe.webp',
-    'sac-voyage-cuir-cognac': 'fond-heritage.webp',
-    'sac-voyage-cuir-atlas': 'fond-cognac-sans-lampe.webp',
-  }
   // Une couche par image distincte (plusieurs modèles peuvent partager le même fond).
   const layers: { src: string; slugs: string[] }[] = []
   for (const p of products) {
-    const src = image(backdrops[p.slug] ?? '')
+    const src = image(p.backdrop)
     if (!src) continue
     const layer = layers.find((l) => l.src === src)
     if (layer) layer.slugs.push(p.slug)

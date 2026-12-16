@@ -3,7 +3,11 @@ import { Cormorant_Garamond, Inter } from 'next/font/google'
 import PwaRegister from '@/components/ui/PwaRegister'
 import '../globals.css'
 
-const serif = Cormorant_Garamond({ subsets: ['latin'], weight: ['500'], variable: '--font-cormorant' })
+const serif = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500'],
+  variable: '--font-cormorant',
+})
 const sans = Inter({ subsets: ['latin'], variable: '--font-inter' })
 
 // Espace d'administration : aucune partie du site public (pas d'en-tête, de pied de page ni de panier).

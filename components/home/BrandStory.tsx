@@ -1,8 +1,10 @@
-﻿import Image from 'next/image'
+import { products } from '@/lib/catalogue'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Banknote, Layers, Feather, Truck } from 'lucide-react'
 import styles from './BrandStory.module.css'
 
+const cognac = products.find((p) => p.slug === 'sac-voyage-cuir-cognac')!
 const benefits = [
   { icon: Layers, label: 'Cuir véritable' },
   { icon: Feather, label: 'Souple et léger' },
@@ -24,7 +26,7 @@ export default function BrandStory() {
           className={styles.riad}
         />
         <Image
-          src="/images/produits/cognac/sac-voyage-homme-cuir-chevre-cognac-zayane.webp"
+          src={`/images/produits/${cognac.photo}`}
           alt="Sac de voyage ZAYANE Cognac en cuir de chèvre dans un riad marocain"
           width={1672}
           height={941}
@@ -39,13 +41,13 @@ export default function BrandStory() {
           L’art du voyage <em>à la marocaine</em>
         </h2>
         <h3 className="mb-2 text-2xl">
-          <Link href="/collection/sac-voyage-cuir-cognac" className="hover:underline">
-            ZAYANE Cognac
+          <Link href={`/collection/${cognac.slug}`} className="hover:underline">
+            {cognac.model}
           </Link>
         </h3>
         <p>
-          Le cuir de chèvre souple donne au sac sa teinte cognac et sa légèreté.
-          Sa poche extérieure zippée garde vos essentiels à portée de main.
+          Le cuir de chèvre souple donne au sac sa teinte cognac et sa légèreté. Sa poche extérieure
+          zippée garde vos essentiels à portée de main.
         </p>
         <ul>
           {benefits.map(({ icon: Icon, label }) => (

@@ -4,10 +4,14 @@ import Section from '../ui/Section'
 
 // Conseil de choix propre à ce tableau : une phrase par modèle, qui le distingue des autres.
 const advice: Record<string, string> = {
-  'sac-voyage-cuir-vintage': 'Pour les déplacements professionnels et les week-ends : un cuir de vache vintage, sobre et élégant.',
-  'sac-voyage-cuir-heritage': 'Pour les courts séjours et les escapades : le tissage marocain rouge donne du caractère au cuir.',
-  'sac-voyage-cuir-atlas': 'Pour les vacances et les week-ends : un style coloré, aux motifs amazighs, qui ne passe pas inaperçu.',
-  'sac-voyage-cuir-cognac': 'Pour les voyages d’affaires et le quotidien : un cuir de chèvre cognac, souple et léger.',
+  'sac-voyage-cuir-vintage':
+    'Pour les déplacements professionnels et les week-ends : un cuir de vache vintage, sobre et élégant.',
+  'sac-voyage-cuir-heritage':
+    'Pour les courts séjours et les escapades : le tissage marocain rouge donne du caractère au cuir.',
+  'sac-voyage-cuir-atlas':
+    'Pour les vacances et les week-ends : un style coloré, aux motifs amazighs, qui ne passe pas inaperçu.',
+  'sac-voyage-cuir-cognac':
+    'Pour les voyages d’affaires et le quotidien : un cuir de chèvre cognac, souple et léger.',
 }
 
 export default function BrandBenefits() {
@@ -42,7 +46,7 @@ export default function BrandBenefits() {
                 </Link>
                 <span className="block pb-2 text-xs font-normal opacity-70">{p.name}</span>
               </th>
-              <td className="pr-2 py-2">{advice[p.slug] ?? p.usage}</td>
+              <td className="py-2 pr-2">{advice[p.slug] ?? p.usage}</td>
               <td className="whitespace-nowrap">{formatPrice(p.price)}</td>
             </tr>
           ))}

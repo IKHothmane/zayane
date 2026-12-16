@@ -8,7 +8,13 @@ export default function LoginForm() {
     <form action={action} className="mx-auto grid max-w-sm gap-4">
       <label className="grid gap-1 text-sm">
         Mot de passe administrateur
-        <input name="password" type="password" required autoComplete="current-password" maxLength={200} />
+        <input
+          name="password"
+          type="password"
+          required
+          autoComplete="current-password"
+          maxLength={200}
+        />
       </label>
       <button className="btn rounded-md" disabled={pending}>
         {pending ? 'Connexion…' : 'Se connecter'}

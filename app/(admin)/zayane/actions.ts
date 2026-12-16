@@ -18,7 +18,8 @@ function limited(key: string) {
 export async function login(_: { error: string }, form: FormData): Promise<{ error: string }> {
   const ip = (await headers()).get('x-forwarded-for')?.split(',')[0] ?? 'local'
   if (limited(ip)) return { error: 'Trop d’essais. Réessayez dans 10 minutes.' }
-  if (!passwordMatches(String(form.get('password') ?? ''))) return { error: 'Mot de passe incorrect.' }
+  if (!passwordMatches(String(form.get('password') ?? '')))
+    return { error: 'Mot de passe incorrect.' }
   ;(await cookies()).set(ADMIN_COOKIE, sessionToken(), {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',

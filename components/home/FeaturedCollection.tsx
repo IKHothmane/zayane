@@ -7,13 +7,6 @@ import QuickView from '../ui/QuickView'
 import CollectionLamp, { CollectionLighting } from './CollectionLamp'
 import styles from './home.module.css'
 
-const backdrops: Record<string, string> = {
-  'sac-voyage-cuir-vintage': 'fond-vintage-sans-lampe.webp',
-  'sac-voyage-cuir-heritage': 'fond-cognac-sans-lampe.webp',
-  'sac-voyage-cuir-cognac': 'fond-heritage.webp',
-  'sac-voyage-cuir-atlas': 'fond-cognac-sans-lampe.webp',
-}
-
 export default function FeaturedCollection() {
   return (
     <section id="collection" className={styles.collection} aria-labelledby="collection-title">
@@ -35,7 +28,7 @@ export default function FeaturedCollection() {
                   className={styles.collectionCard}
                   data-model={product.slug}
                 >
-                  <CollectionLamp background={image(backdrops[product.slug] ?? '') ?? undefined}>
+                  <CollectionLamp background={image(product.backdrop) ?? undefined}>
                     <div className={styles.cardVisual}>
                       <Link
                         href={href}

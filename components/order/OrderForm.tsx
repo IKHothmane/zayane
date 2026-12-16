@@ -3,20 +3,19 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { Truck } from 'lucide-react'
 import { formatPrice, products } from '@/lib/catalogue'
-import { addressChars, limits, nameChars } from '@/lib/order-limits'
+import { addressChars, limits, minimums, nameChars, phonePattern } from '@/lib/order-limits'
 import QuantityStepper from '../ui/QuantityStepper'
 import { clearCart, setQuantity, useCart } from '@/lib/store'
 import { trackCart } from '@/lib/analytics'
 
 const fields = [
-  { name: 'name', label: 'Nom complet', autoComplete: 'name', type: 'text', min: 3 },
-  { name: 'phone', label: 'Téléphone', autoComplete: 'tel', type: 'tel', min: 9 },
+  { name: 'name', label: 'Nom complet', autoComplete: 'name', type: 'text' },
+  { name: 'phone', label: 'Téléphone', autoComplete: 'tel', type: 'tel' },
   {
     name: 'address',
     label: 'Ville et adresse',
     autoComplete: 'street-address',
     type: 'text',
-    min: 8,
   },
 ] as const
 
@@ -126,9 +125,7 @@ export default function OrderForm() {
                     className="aspect-[4/3] w-full object-contain"
                   />
                   <span className="mt-1 text-sm leading-tight font-semibold">{p.model}</span>
-                  <span className="text-base font-[650]">
-                    {formatPrice(p.price)} <small className="text-[.65rem] font-medium">MAD</small>
-                  </span>
+                  <span className="text-base font-[650]">{formatPrice(p.price)}</span>
                 </label>
                 {qty > 0 && (
                   <div className="order-qty">
@@ -158,7 +155,7 @@ export default function OrderForm() {
               type={f.type}
               autoComplete={f.autoComplete}
               required
-              minLength={f.min}
+              minLength={minimums[f.name]}
               maxLength={limits[f.name]}
               {...(f.name === 'name' && {
                 title: 'Lettres, espaces, apostrophe et tiret uniquement',
@@ -174,7 +171,7 @@ export default function OrderForm() {
               })}
               {...(f.name === 'phone' && {
                 inputMode: 'tel' as const,
-                pattern: '\\+?[0-9]{9,14}',
+                pattern: phonePattern.source,
                 title: 'Par exemple 0612345678 ou +212612345678',
                 // Seuls les chiffres et le + sont gardés.
                 onInput: (e: React.FormEvent<HTMLInputElement>) => {
@@ -189,7 +186,7 @@ export default function OrderForm() {
         <p className="flex items-baseline justify-between gap-3">
           <span className="text-sm">Total, livraison gratuite</span>
           <strong key={total} className="order-amount text-[1.75rem] leading-tight font-[650]">
-            {formatPrice(total)} <small className="text-xs font-medium">MAD</small>
+            {formatPrice(total)}
           </strong>
         </p>
         <button

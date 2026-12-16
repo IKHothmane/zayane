@@ -18,7 +18,11 @@ function validSignature(raw: string, header: string | null, secret: string) {
 }
 
 /** Cherche dans la charge utile (format Meta/Kapso) les clics de boutons : { action, id, from }. */
-function findReplies(node: unknown, from = '', out: { action: string; id: string; from: string }[] = []) {
+function findReplies(
+  node: unknown,
+  from = '',
+  out: { action: string; id: string; from: string }[] = [],
+) {
   if (Array.isArray(node)) node.forEach((n) => findReplies(n, from, out))
   else if (node && typeof node === 'object') {
     const obj = node as Record<string, unknown>
@@ -39,8 +43,11 @@ export async function POST(req: Request) {
   const raw = await req.text()
   if (raw.length > 200_000) return Response.json({ error: 'trop long' }, { status: 413 })
   const signature =
-    req.headers.get('x-webhook-signature') ?? req.headers.get('x-kapso-signature') ?? req.headers.get('x-hub-signature-256')
-  if (!validSignature(raw, signature, secret)) return Response.json({ error: 'signature invalide' }, { status: 401 })
+    req.headers.get('x-webhook-signature') ??
+    req.headers.get('x-kapso-signature') ??
+    req.headers.get('x-hub-signature-256')
+  if (!validSignature(raw, signature, secret))
+    return Response.json({ error: 'signature invalide' }, { status: 401 })
 
   let body: unknown
   try {

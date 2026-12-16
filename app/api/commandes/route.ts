@@ -3,7 +3,7 @@ import { products } from '@/lib/catalogue'
 import { sendOrderEmail } from '@/lib/mail'
 import { sendOrderWhatsApp } from '@/lib/whatsapp'
 import { sendOrder, sheetConfigured } from '@/lib/sheet'
-import { addressPattern, limits, namePattern } from '@/lib/order-limits'
+import { addressPattern, limits, minimums, namePattern, phonePattern } from '@/lib/order-limits'
 
 // Limite en mémoire, par instance : 3 commandes par 10 minutes et par IP. Chaque commande déclenche un
 // e-mail et un message WhatsApp payant : sans limite, un robot peut vider le crédit Kapso ou spammer des numéros.
@@ -19,32 +19,48 @@ function limited(key: string) {
 
 export async function POST(req: Request) {
   const ip =
-    req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local'
+    req.headers.get('cf-connecting-ip') ??
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    'local'
   if (limited(ip))
-    return Response.json({ error: 'Trop de commandes. Réessayez dans quelques minutes.' }, { status: 429 })
+    return Response.json(
+      { error: 'Trop de commandes. Réessayez dans quelques minutes.' },
+      { status: 429 },
+    )
   try {
     const raw = await req.text()
     if (raw.length > 12000) return Response.json({ error: 'Requête trop longue' }, { status: 413 })
-    const b = JSON.parse(raw)
+    let b
+    try {
+      b = JSON.parse(raw)
+    } catch {
+      b = null
+    }
+    if (!b || typeof b !== 'object')
+      return Response.json({ error: 'Requête invalide' }, { status: 400 })
     for (const key of ['name', 'phone', 'address'] as const)
-      if (typeof b[key] !== 'string' || !b[key].trim() || b[key].length > limits[key])
+      if (
+        typeof b[key] !== 'string' ||
+        b[key].trim().length < minimums[key] ||
+        b[key].length > limits[key]
+      )
         return Response.json({ error: 'Coordonnées invalides' }, { status: 400 })
     if (!namePattern.test(b.name.trim()) || !addressPattern.test(b.address.trim()))
       return Response.json({ error: 'Coordonnées invalides' }, { status: 400 })
-    if (!/^[+\d\s()-]{8,20}$/.test(b.phone))
+    if (!phonePattern.test(b.phone))
       return Response.json({ error: 'Téléphone invalide' }, { status: 400 })
-    if (!Array.isArray(b.items) || b.items.length < 1 || b.items.length > 4)
+    if (!Array.isArray(b.items) || b.items.length < 1 || b.items.length > products.length)
       return Response.json({ error: 'Panier invalide' }, { status: 400 })
     const seen = new Set()
     const items = b.items.map((i: { slug: string; qty: number }) => {
-      const p = products.find((p) => p.slug === i.slug)
+      const p = products.find((p) => p.slug === i?.slug)
       if (!p || !Number.isInteger(i.qty) || i.qty < 1 || i.qty > 10 || seen.has(i.slug))
         throw new Error('INVALID')
       seen.add(i.slug)
-      return { slug: p.slug, qty: i.qty, price: p.price }
+      return { produit: p.model, qty: i.qty, prix: p.price }
     })
     const total = items.reduce(
-      (s: number, i: { qty: number; price: number }) => s + i.qty * i.price,
+      (s: number, i: { qty: number; prix: number }) => s + i.qty * i.prix,
       0,
     )
     if (!sheetConfigured()) throw new Error('SHEET')
@@ -55,11 +71,7 @@ export async function POST(req: Request) {
       name: b.name.trim(),
       phone: b.phone.trim(),
       address: b.address.trim(),
-      items: items.map((i: { slug: string; qty: number; price: number }) => ({
-        produit: products.find((p) => p.slug === i.slug)?.model ?? i.slug,
-        qty: i.qty,
-        prix: i.price,
-      })),
+      items,
       total,
     }
     await sendOrder(order)

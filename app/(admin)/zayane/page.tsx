@@ -4,7 +4,10 @@ import { logout, setStatus } from './actions'
 import LoginForm from './LoginForm'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Administration des commandes', robots: { index: false, follow: false } }
+export const metadata = {
+  title: 'Administration des commandes',
+  robots: { index: false, follow: false },
+}
 
 const dh = (n: number) => `${Number(n).toLocaleString('fr-FR')} DH`
 
@@ -30,7 +33,8 @@ export default async function Admin() {
   let orders: SheetOrder[] = []
   let problem = ''
   if (!sheetConfigured())
-    problem = 'l’adresse du script (SHEETS_WEBHOOK_URL) n’est pas définie (fichier .zayane-local ou variable d’environnement).'
+    problem =
+      'l’adresse du script (SHEETS_WEBHOOK_URL) n’est pas définie (fichier .zayane-local ou variable d’environnement).'
   else
     try {
       orders = await listOrders()
@@ -52,8 +56,8 @@ export default async function Admin() {
         <p role="alert" className="mt-4 rounded-md bg-red-100 p-3 text-sm text-red-900">
           Impossible de lire le Google Sheet : {problem}
           <br />
-          Vérifiez le script (nouvelle version déployée, accès « Tout le monde », SECRET identique à votre mot de
-          passe) et l’adresse du script.
+          Vérifiez le script (nouvelle version déployée, accès « Tout le monde », SECRET identique à
+          votre mot de passe) et l’adresse du script.
         </p>
       )}
 
@@ -80,7 +84,9 @@ export default async function Admin() {
                 <p className="font-semibold">
                   {o.date} · <span className="font-mono text-xs">{o.id}</span>
                 </p>
-                <p className="rounded-full bg-white/70 px-3 py-0.5 text-sm font-semibold">{current.label}</p>
+                <p className="rounded-full bg-white/70 px-3 py-0.5 text-sm font-semibold">
+                  {current.label}
+                </p>
               </header>
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 <dl className="grid gap-1 text-sm">

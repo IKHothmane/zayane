@@ -15,9 +15,7 @@ export function ProductSummary({ product }: { product: Product }) {
         {product.model}
         <span className={styles.productSubtitle}>{product.seoTitle}</span>
       </h1>
-      <p className={styles.price}>
-        {formatPrice(product.price)} <small>{business.currency}</small>
-      </p>
+      <p className={styles.price}>{formatPrice(product.price)}</p>
       <p>{product.description}</p>
       {commerce && (
         <p>
@@ -86,7 +84,7 @@ export default function ProductDetails({ product }: { product: Product }) {
         <details>
           <summary>Combien coûte le {product.model} ?</summary>
           <p>
-            Le {product.model} coûte {formatPrice(product.price)} (MAD), livraison gratuite au Maroc.
+            Le {product.model} coûte {formatPrice(product.price)}, livraison gratuite au Maroc.
           </p>
         </details>
       </div>
