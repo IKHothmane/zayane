@@ -1,7 +1,11 @@
+import Link from 'next/link'
 import { STATUSES, adminConfigured, isAdmin, statusOf } from '@/lib/admin'
 import { listOrders, sheetConfigured, type SheetOrder } from '@/lib/sheet'
 import { logout, setStatus } from './actions'
 import LoginForm from './LoginForm'
+import Image from 'next/image'
+import { ArrowUpRight, KeyRound } from 'lucide-react'
+import styles from './login.module.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata = {
@@ -24,10 +28,45 @@ export default async function Admin() {
     )
   if (!(await isAdmin()))
     return (
-      <main className="wrap py-16">
-        <h1 className="mb-8 text-center">Administration</h1>
-        <LoginForm />
-      </main>
+      <div className={styles.screen}>
+        <header>
+          <nav className={styles.row} aria-label="Navigation de l’administration">
+            <Link href="/" className={styles.brand}>
+              <Image src="/logo.png" width={54} height={36} alt="" />
+              ZAYANE
+            </Link>
+            <Link href="/contact">Contact</Link>
+            <Link href="/" className={styles.shop}>
+              Boutique <ArrowUpRight size={16} aria-hidden />
+            </Link>
+          </nav>
+        </header>
+        <main className={styles.main}>
+          <Image
+            src="/images/home/contact-riad.webp"
+            alt=""
+            fill
+            sizes="(max-width: 760px) 1100px, 100vw"
+            preload
+            className={styles.riad}
+          />
+          <div className={styles.panel}>
+            <div className={styles.badge}>
+              <KeyRound size={24} strokeWidth={1.5} aria-hidden />
+            </div>
+            <h1>Administration</h1>
+            <p>Connectez-vous pour gérer vos commandes.</p>
+            <LoginForm />
+          </div>
+        </main>
+        <footer>
+          <div className={styles.row}>
+            <span>© {new Date().getFullYear()} ZAYANE</span>
+            <Link href="/confidentialite">Confidentialité</Link>
+            <Link href="/mentions-legales">Mentions légales</Link>
+          </div>
+        </footer>
+      </div>
     )
 
   let orders: SheetOrder[] = []

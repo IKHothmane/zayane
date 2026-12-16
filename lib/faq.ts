@@ -9,6 +9,7 @@ export const delivery = {
   q: 'Livrez-vous partout au Maroc ?',
   a: [
     'Oui, ZAYANE livre partout au Maroc : Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir, Meknès, Oujda et toutes les autres villes. La livraison est gratuite.',
+    business.shipping.timeframe,
     rates
       .filter(({ price }) => price > 0)
       .map(({ label, price }) => `${label} : ${formatPrice(price)}.`)
@@ -29,7 +30,7 @@ const policy = business.returns
 export const returns = policy
   ? {
       q: 'Comment effectuer un retour ?',
-      a: `Délai de retour : ${policy.days} jours. ${policy.terms} ${returnFeeText(policy.fee)}`,
+      a: `${policy.terms} Après réception, le délai légal de rétractation est en principe de ${policy.days} jours. ${returnFeeText(policy.fee)}`.trim(),
     }
   : null
 

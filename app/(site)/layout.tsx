@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Inter } from 'next/font/google'
 import AnnouncementBar from '@/components/home/AnnouncementBar'
+import WhatsAppButton from '@/components/ui/WhatsAppButton'
+import { whatsappUrl } from '@/lib/config'
 import Footer from '@/components/home/Footer'
 import Header from '@/components/home/Header'
 import OrderDialog from '@/components/order/OrderDialog'
@@ -40,6 +42,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { viewportFit: 'cover', themeColor: '#14110E' }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
+  const whatsapp = whatsappUrl()
   return (
     <html
       lang="fr-MA"
@@ -58,6 +61,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Header />
         <main id="contenu">{children}</main>
         <Footer />
+        {whatsapp && <WhatsAppButton url={whatsapp} />}
         <OrderDialog />
         <PwaRegister />
         <GoogleAnalytics />

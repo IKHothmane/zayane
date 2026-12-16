@@ -30,7 +30,8 @@ export function dayText(range: { min: number; max: number }) {
     : `${range.min} à ${range.max} jours ouvrés`
 }
 
-export function returnFeeText(fee: number | 'customer') {
+export function returnFeeText(fee?: number | 'customer') {
+  if (fee === undefined) return ''
   if (fee === 'customer') return 'Frais d’expédition du retour à la charge du client.'
   return fee === 0 ? 'Retour gratuit.' : `Frais de retour : ${formatPrice(fee)}.`
 }
@@ -45,14 +46,18 @@ function returnPolicy() {
     applicableCountry: business.country,
     returnPolicyCategory: schema + 'MerchantReturnFiniteReturnWindow',
     merchantReturnDays: policy.days,
-    returnMethod: schema + (policy.method === 'mail' ? 'ReturnByMail' : 'ReturnInStore'),
+    returnMethod: policy.method
+      ? schema + (policy.method === 'mail' ? 'ReturnByMail' : 'ReturnInStore')
+      : undefined,
     returnFees:
-      schema +
-      (policy.fee === 'customer'
-        ? 'ReturnFeesCustomerResponsibility'
-        : policy.fee === 0
-          ? 'FreeReturn'
-          : 'ReturnShippingFees'),
+      policy.fee === undefined
+        ? undefined
+        : schema +
+          (policy.fee === 'customer'
+            ? 'ReturnFeesCustomerResponsibility'
+            : policy.fee === 0
+              ? 'FreeReturn'
+              : 'ReturnShippingFees'),
     returnShippingFeesAmount:
       typeof policy.fee === 'number' && policy.fee > 0
         ? { '@type': 'MonetaryAmount', value: policy.fee, currency: business.currency }

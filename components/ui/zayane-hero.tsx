@@ -1,6 +1,5 @@
 import Image, { getImageProps } from 'next/image'
 import { preload } from 'react-dom'
-import Link from 'next/link'
 import JsonLd from '@/components/JsonLd'
 import { products } from '@/lib/catalogue'
 import { image } from '@/lib/images'
@@ -17,7 +16,7 @@ const visuals: Record<string, { sources: Source[]; features: string[] }> = {
       { file: 'vintage/sac-voyage-homme-cuir-vintage-zayane.webp', shape: 'cutout' },
       { file: 'hero-desktop.webp', shape: 'wide', position: '78% center' },
     ],
-    features: ['Coloris brun vintage', 'Motifs géométriques marocains'],
+    features: ['Coloris brun vintage', 'Bandoulière réglable et amovible'],
   },
   'sac-voyage-cuir-heritage': {
     sources: [
@@ -159,7 +158,7 @@ export default function ZayaneHero() {
         )
       )}
       <div className="wrap relative grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
-        <div className="max-lg:sr-only lg:text-left">
+        <ZayaneProductSelector products={items}>
           <Image
             src="/logo.png"
             alt=""
@@ -177,16 +176,7 @@ export default function ZayaneHero() {
             Du cuir brun vintage au panneau marocain rouge, découvrez quatre sacs de voyage ZAYANE
             en cuir.
           </p>
-          <div className="mt-8 flex gap-3 max-lg:hidden">
-            <Link href="/#collection" className="btn !bg-[#C5A36A] !text-[#14110E]">
-              Découvrir la collection
-            </Link>
-            <Link href="/savoir-faire" className="btn border border-[#F5EFE6]/50 !bg-transparent">
-              Notre savoir-faire
-            </Link>
-          </div>
-        </div>
-        <ZayaneProductSelector products={items} />
+        </ZayaneProductSelector>
       </div>
     </section>
   )

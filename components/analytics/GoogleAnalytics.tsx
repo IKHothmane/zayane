@@ -44,6 +44,7 @@ export default function GoogleAnalytics() {
       {choice === null && (
         <div
           role="dialog"
+          data-cookie-consent=""
           aria-label="Mesure d’audience"
           className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-md border border-ink/20 bg-ivory p-4 text-sm shadow-lg sm:inset-x-6"
         >

@@ -1,6 +1,7 @@
 import Link from 'next/link'
+import { Truck, PackageCheck } from 'lucide-react'
 import { formatPrice, type Product } from '@/lib/catalogue'
-import { business } from '@/lib/config'
+import { business, whatsappUrl } from '@/lib/config'
 import { delivery, payment, returns } from '@/lib/faq'
 import { availabilityLabel, conditionLabel, returnPath } from '@/lib/merchant'
 import ProductPurchase from './ProductPurchase'
@@ -22,20 +23,56 @@ export function ProductSummary({ product }: { product: Product }) {
           {availabilityLabel(commerce.availability)} · {conditionLabel(commerce.condition)}
         </p>
       )}
+      <div className="grid gap-2 text-sm">
+        <p className="flex items-start gap-2">
+          <Truck size={19} className="mt-0.5 shrink-0" aria-hidden />
+          {business.shipping.timeframe}
+        </p>
+        <Link
+          href={returnPath}
+          className="flex items-start gap-2 underline-offset-4 hover:underline"
+        >
+          <PackageCheck size={19} className="mt-0.5 shrink-0" aria-hidden />
+          Vérifiez le sac avant de payer. Refus sans frais auprès du livreur.
+        </Link>
+      </div>
       <ProductPurchase slug={product.slug} price={product.price} />
     </div>
   )
 }
 
 export default function ProductDetails({ product }: { product: Product }) {
+  const whatsapp = whatsappUrl()
   return (
     <section className={styles.reveal} aria-labelledby="product-details">
       <h2 id="product-details">À propos du {product.model}</h2>
       <p>{product.detail}</p>
+      {whatsapp && (
+        <a
+          href={`${whatsapp}?text=${encodeURIComponent(`Bonjour ZAYANE, pourriez-vous m’envoyer une photo du sac ${product.model} en lumière naturelle, sans mise en scène ?`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block py-3 underline underline-offset-4"
+        >
+          Demander une photo du sac sur WhatsApp
+        </a>
+      )}
       <div className={styles.accordions}>
         <details open>
           <summary>Caractéristiques techniques</summary>
           <dl>
+            {product.size && (
+              <>
+                <div>
+                  <dt>Dimensions</dt>
+                  <dd>{product.size.dimensions}</dd>
+                </div>
+                <div>
+                  <dt>Capacité</dt>
+                  <dd>{product.size.capacity}</dd>
+                </div>
+              </>
+            )}
             <div>
               <dt>Matière</dt>
               <dd>{product.material}</dd>

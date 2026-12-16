@@ -1,6 +1,7 @@
 export { site } from './seo'
 
 export type Product = {
+  size?: { dimensions: string; capacity: string }
   slug: string
   name: string
   /** Libellé court pour les onglets du hero */
@@ -21,6 +22,8 @@ export type Product = {
   detail: string
   question: { title: string; answer: string }
 }
+
+const wovenBagSize = { dimensions: '50 × 28 × 25 cm', capacity: '32 à 35 L' }
 
 export const products: Product[] = [
   {
@@ -71,6 +74,7 @@ export const products: Product[] = [
   },
   {
     slug: 'sac-voyage-cuir-heritage',
+    size: wovenBagSize,
     backdrop: 'fond-cognac-sans-lampe.webp',
     model: 'ZAYANE Heritage',
     seoTitle: 'Sac de voyage en cuir de vache et tissage marocain',
@@ -113,6 +117,7 @@ export const products: Product[] = [
   },
   {
     slug: 'sac-voyage-cuir-atlas',
+    size: wovenBagSize,
     backdrop: 'fond-cognac-sans-lampe.webp',
     model: 'ZAYANE Atlas',
     seoTitle: 'Sac de voyage en cuir et tissu berbère amazigh',

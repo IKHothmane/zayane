@@ -1,0 +1,221 @@
+﻿.screen {
+  --accent: #ebbc78;
+  --line: #e0ae644d;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: #130e0b;
+  color: #fff6e9;
+  font-size: 0.9rem;
+}
+.screen header {
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+.row {
+  width: min(90%, 1340px);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  min-height: 80px;
+}
+.row > :first-child {
+  margin-right: auto;
+}
+.row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+.row a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.brand {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+}
+.shop {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding-inline: 1rem;
+  color: var(--accent);
+}
+.screen footer {
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.screen footer .row {
+  color: #d7c7b5;
+  font-size: 0.8125rem;
+  min-height: 68px;
+}
+.main {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  padding: 4rem max(8vw, (100vw - 1250px)/2);
+}
+.riad {
+  object-fit: cover;
+  object-position: center 56%;
+  transform: scaleX(-1);
+  z-index: -2;
+}
+.main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #150d0822 22%, #150d08ac 60%, #100b09ed),
+    linear-gradient(transparent 68%, #120b078c);
+}
+.panel {
+  width: min(100%, 460px);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid #bc8c53a6;
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, #2d2017f7, #140f0ef7);
+  box-shadow: 0 24px 70px #0a050550;
+}
+.badge {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  color: var(--accent);
+}
+.badge::before,
+.badge::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #d09d5b);
+}
+.badge::after {
+  transform: rotate(180deg);
+}
+.panel h1 {
+  font-size: clamp(2.15rem, 5vw, 3.3rem);
+  text-align: center;
+  margin: 0.9rem 0 0.5rem;
+}
+.panel > p {
+  text-align: center;
+  color: #decebd;
+  text-wrap: balance;
+}
+.panel form {
+  margin-top: 2rem;
+}
+.panel label {
+  font-weight: 500;
+}
+.field {
+  margin-top: 0.4rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.field > svg {
+  position: absolute;
+  left: 1rem;
+  color: var(--accent);
+  pointer-events: none;
+}
+.field input {
+  border: 1px solid #927a62;
+  border-radius: 0.5rem;
+  padding-inline: 2.8rem 3.2rem;
+  background: #100c09;
+  color: white;
+  min-height: 54px;
+}
+.field button {
+  position: absolute;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 46px;
+  color: #ebd9c0;
+}
+.screen :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.error {
+  color: #ffb8aa;
+  margin-top: 0.75rem;
+}
+.error:empty {
+  display: none;
+}
+.submit {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 1.5rem;
+  border-radius: 0.5rem;
+  color: #211404;
+  background: linear-gradient(110deg, #d69a51, #ffdda1, #db9e55);
+  font-weight: 600;
+}
+.submit:hover {
+  filter: brightness(1.08);
+}
+@media (max-width: 760px) {
+  .main {
+    justify-items: center;
+    padding: clamp(5rem, 18dvh, 12rem) 5vw 2.5rem;
+  }
+  .main::before {
+    background: linear-gradient(#150d0822, #100907bf);
+  }
+  .riad {
+    object-position: 80% center;
+  }
+  .row {
+    gap: 1rem;
+    min-height: 66px;
+    font-size: 0.8125rem;
+  }
+  .brand {
+    font-size: 1.25rem;
+    letter-spacing: 0.12em;
+  }
+  .brand img {
+    width: 36px;
+  }
+  .shop {
+    padding-inline: 0.55rem;
+  }
+  .screen footer .row {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 1rem;
+    padding: 0.8rem 0 0.4rem;
+  }
+  .screen footer span {
+    width: 100%;
+    text-align: center;
+  }
+}
+@media (max-width: 360px) {
+  .brand img {
+    display: none;
+  }
+  .row {
+    gap: 0.75rem;
+  }
+}

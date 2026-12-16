@@ -1,11 +1,11 @@
 'use client'
 import Image, { getImageProps } from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check, ShoppingBag } from 'lucide-react'
 import { useAutoplay } from '@/hooks/use-autoplay'
 import { useHeroAnimation } from '@/hooks/use-hero-animation'
 import { formatPrice } from '@/lib/catalogue'
-import { OrderButton } from './CartButtons'
+import { orderNow } from '@/lib/store'
 
 const frames = {
   cutout: 'w-full',
@@ -27,7 +27,13 @@ export type HeroProduct = {
   alt: string
 }
 
-export default function ZayaneProductSelector({ products }: { products: HeroProduct[] }) {
+export default function ZayaneProductSelector({
+  products,
+  children,
+}: {
+  products: HeroProduct[]
+  children: React.ReactNode
+}) {
   const [{ slug, previous }, setSelection] = useState<{ slug: string; previous: string | null }>({
     slug: products[0].slug,
     previous: null,
@@ -129,98 +135,124 @@ export default function ZayaneProductSelector({ products }: { products: HeroProd
       </div>
     )
 
-  return (
-    <div
-      ref={ref}
-      className="min-w-0"
+  const orderButton = (
+    <button
+      type="button"
+      className="btn hero-order"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
       onPointerLeave={() => setHold(false)}
-      onFocus={() => setHold(true)}
-      onBlur={() => setHold(false)}
+      onPointerDown={() => setStopped(true)}
+      onFocus={() => setStopped(true)}
+      onClick={() => {
+        setStopped(true)
+        orderNow(product.slug)
+      }}
     >
+      <ShoppingBag size={20} aria-hidden /> Commander
+    </button>
+  )
+
+  return (
+    <>
+      <div className="max-lg:sr-only lg:text-left">
+        {children}
+        <div className="mt-8 max-lg:hidden">{orderButton}</div>
+      </div>
       <div
-        onTouchStart={(e) => {
-          touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
-        }}
-        onTouchEnd={swipe}
-        onTouchCancel={() => {
-          touch.current = null
-        }}
-        className="relative mx-auto aspect-[4/3] w-full max-w-2xl touch-pan-y lg:aspect-[3/2] lg:w-[clamp(28rem,calc((100svh-27rem)*1.5),100%)] lg:max-w-full"
+        ref={ref}
+        className="min-w-0"
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
+        onPointerLeave={() => setHold(false)}
+        onFocus={() => setHold(true)}
+        onBlur={() => setHold(false)}
       >
         <div
-          aria-hidden="true"
-          className="absolute inset-x-[12%] -bottom-2 h-8 rounded-[50%] bg-black/80 blur-2xl"
-        />
-        <div className="hero-depth absolute inset-0">
-          {/* Précharge le sac suivant pour que la transition soit immédiate. */}
-          {running && (
-            <div
-              key={`next-${upcoming.slug}`}
-              aria-hidden="true"
-              className="invisible absolute inset-0"
-            >
-              {visual(upcoming)}
+          onTouchStart={(e) => {
+            touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+          }}
+          onTouchEnd={swipe}
+          onTouchCancel={() => {
+            touch.current = null
+          }}
+          className="relative mx-auto aspect-[4/3] w-full max-w-2xl touch-pan-y lg:aspect-[3/2] lg:w-[clamp(28rem,calc((100svh-27rem)*1.5),100%)] lg:max-w-full"
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-[12%] -bottom-2 h-8 rounded-[50%] bg-black/80 blur-2xl"
+          />
+          <div className="hero-depth absolute inset-0">
+            {/* Précharge le sac suivant pour que la transition soit immédiate. */}
+            {running && (
+              <div
+                key={`next-${upcoming.slug}`}
+                aria-hidden="true"
+                className="invisible absolute inset-0"
+              >
+                {visual(upcoming)}
+              </div>
+            )}
+            {under && (
+              <div key={under.slug} aria-hidden="true" className="hero-leave absolute inset-0">
+                {visual(under)}
+              </div>
+            )}
+            <div key={product.slug} className={`absolute inset-0 ${previous ? 'hero-enter' : ''}`}>
+              {visual(product)}
             </div>
-          )}
-          {under && (
-            <div key={under.slug} aria-hidden="true" className="hero-leave absolute inset-0">
-              {visual(under)}
-            </div>
-          )}
-          <div key={product.slug} className={`absolute inset-0 ${previous ? 'hero-enter' : ''}`}>
-            {visual(product)}
           </div>
         </div>
-      </div>
 
-      <div
-        role="group"
-        aria-label="Choisir un modèle"
-        className="mx-auto mt-4 grid max-w-2xl grid-cols-2 border-b border-[#F5EFE6]/20 sm:grid-cols-4"
-      >
-        {products.map((p) => (
-          <button
-            key={p.slug}
-            type="button"
-            aria-pressed={p.slug === product.slug}
-            onClick={() => select(p.slug)}
-            className="min-h-12 border-b-2 border-transparent px-1 py-2 text-sm leading-tight text-[#F5EFE6]/70 transition-colors hover:text-[#F5EFE6] aria-pressed:border-[#C5A36A] aria-pressed:text-[#C5A36A]"
-          >
-            {p.short}
-          </button>
-        ))}
-      </div>
+        <div
+          role="group"
+          aria-label="Choisir un modèle"
+          className="mx-auto mt-4 grid max-w-2xl grid-cols-2 border-b border-[#F5EFE6]/20 sm:grid-cols-4"
+        >
+          {products.map((p) => (
+            <button
+              key={p.slug}
+              type="button"
+              aria-pressed={p.slug === product.slug}
+              onClick={() => select(p.slug)}
+              className="min-h-12 border-b-2 border-transparent px-1 py-2 text-sm leading-tight text-[#F5EFE6]/70 transition-colors hover:text-[#F5EFE6] aria-pressed:border-[#C5A36A] aria-pressed:text-[#C5A36A]"
+            >
+              {p.short}
+            </button>
+          ))}
+        </div>
 
-      <div aria-live={running ? 'off' : 'polite'} className="mx-auto mt-5 grid max-w-2xl">
-        {products.map((p) => (
-          <div
-            key={p.slug}
-            className={`col-start-1 row-start-1 min-w-0 ${p.slug === product.slug ? '' : 'invisible'}`}
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <p className="font-serif text-2xl">{p.model}</p>
-              <p className="text-[1.75rem] leading-tight font-[650] text-[#C5A36A]">
-                {formatPrice(p.price)}
-              </p>
+        <div
+          aria-live={running ? 'off' : 'polite'}
+          className="mx-auto mt-5 grid max-w-2xl"
+          onPointerDownCapture={() => setStopped(true)}
+          onFocusCapture={() => setStopped(true)}
+          onClickCapture={() => setStopped(true)}
+        >
+          {products.map((p) => (
+            <div
+              key={p.slug}
+              className={`col-start-1 row-start-1 min-w-0 ${p.slug === product.slug ? '' : 'invisible'}`}
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <p className="font-serif text-2xl">{p.model}</p>
+                <p className="text-[1.75rem] leading-tight font-[650] text-[#C5A36A]">
+                  {formatPrice(p.price)}
+                </p>
+              </div>
+              <p className="mt-1 text-sm">{p.name}</p>
+              <p className="mt-2 text-sm text-[#F5EFE6]/80 sm:min-h-12">{p.description}</p>
+              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                {p.features.map((f) => (
+                  <li key={f} className="flex items-center gap-2">
+                    <Check size={16} strokeWidth={1.25} aria-hidden="true" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="mt-1 text-sm">{p.name}</p>
-            <p className="mt-2 text-sm text-[#F5EFE6]/80 sm:min-h-12">{p.description}</p>
-            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-              {p.features.map((f) => (
-                <li key={f} className="flex items-center gap-2">
-                  <Check size={16} strokeWidth={1.25} aria-hidden="true" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <OrderButton
-              slug={p.slug}
-              className="mt-4 w-full !bg-[#F5EFE6] !text-[#14110E] hover:!bg-[#C5A36A] sm:w-auto sm:min-w-56"
-            />
-          </div>
-        ))}
+          ))}
+        </div>
+        <div className="mx-auto mt-4 max-w-2xl lg:hidden">{orderButton}</div>
       </div>
-    </div>
+    </>
   )
 }
