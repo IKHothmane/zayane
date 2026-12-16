@@ -1,28 +1,63 @@
+﻿import Image from 'next/image'
 import Link from 'next/link'
-import Photo from '../ui/Photo'
+import { ArrowRight, Banknote, Layers, Feather, Truck } from 'lucide-react'
+import styles from './BrandStory.module.css'
+
+const benefits = [
+  { icon: Layers, label: 'Cuir véritable' },
+  { icon: Feather, label: 'Souple et léger' },
+  { icon: Truck, label: 'Livraison offerte au Maroc' },
+  { icon: Banknote, label: 'Paiement à la livraison' },
+]
 
 export default function BrandStory() {
   return (
-    <section className="py-16 md:py-24">
-      <div className="wrap grid items-center gap-10 md:grid-cols-2">
-        <Photo
-          file="notre-histoire.webp"
-          alt="Patio marocain à arcades avec fontaine et zellige"
-          ratio="aspect-[2/1]"
-          sizes="(min-width: 768px) 50vw, 100vw"
+    <section className={styles.story} aria-labelledby="brand-story">
+      <div className={styles.scene}>
+        <Image
+          src="/images/home/riad-lanterne-doree.webp"
+          alt=""
+          fill
+          loading="lazy"
+          quality={60}
+          sizes="(min-width: 960px) 55vw, 100vw"
+          className={styles.riad}
         />
-        <div className="md:px-10">
-          <h2 className="text-4xl md:text-5xl">
-            Une identité marocaine, une élégance intemporelle.
-          </h2>
-          <p className="mt-6">
-            ZAYANE est une marque marocaine de maroquinerie. Nos quatre sacs de voyage reprennent les
-            lignes géométriques de l’artisanat du pays, dans des formes pensées pour partir.
-          </p>
-          <Link href="/a-propos" className="btn mt-8">
-            Découvrir notre histoire
+        <Image
+          src="/images/produits/cognac/sac-voyage-homme-cuir-chevre-cognac-zayane.webp"
+          alt="Sac de voyage ZAYANE Cognac en cuir de chèvre dans un riad marocain"
+          width={1672}
+          height={941}
+          loading="lazy"
+          sizes="(min-width: 960px) 40vw, 72vw"
+          className={styles.bag}
+        />
+      </div>
+      <div className={styles.copy}>
+        <p className={styles.kicker}>La maison ZAYANE</p>
+        <h2 id="brand-story">
+          L’art du voyage <em>à la marocaine</em>
+        </h2>
+        <h3 className="mb-2 text-2xl">
+          <Link href="/collection/sac-voyage-cuir-cognac" className="hover:underline">
+            ZAYANE Cognac
           </Link>
-        </div>
+        </h3>
+        <p>
+          Le cuir de chèvre souple donne au sac sa teinte cognac et sa légèreté.
+          Sa poche extérieure zippée garde vos essentiels à portée de main.
+        </p>
+        <ul>
+          {benefits.map(({ icon: Icon, label }) => (
+            <li key={label}>
+              <Icon aria-hidden="true" strokeWidth={1.4} />
+              {label}
+            </li>
+          ))}
+        </ul>
+        <Link href="/a-propos" className={styles.link}>
+          Découvrir notre histoire <ArrowRight size={18} aria-hidden="true" />
+        </Link>
       </div>
     </section>
   )

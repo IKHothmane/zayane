@@ -1,0 +1,131 @@
+﻿.story {
+  display: grid;
+  background: var(--home-ivory);
+}
+.scene {
+  position: relative;
+  aspect-ratio: 3/2;
+  isolation: isolate;
+}
+.riad {
+  object-fit: cover;
+  object-position: left 75%;
+}
+.bag {
+  position: absolute;
+  width: 72%;
+  height: auto;
+  left: 18%;
+  bottom: 10%;
+  filter: drop-shadow(0 8px 5px #31150266);
+}
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 85%, var(--home-ivory));
+}
+.copy {
+  padding: 2rem 6vw 3rem;
+  max-width: 42rem;
+  align-self: center;
+  line-height: 1.7;
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.kicker::before {
+  content: '';
+  width: 3rem;
+  height: 1px;
+  background: var(--home-gold);
+}
+.copy h2 {
+  font-size: clamp(2.65rem, 5vw, 5rem);
+  line-height: 1;
+  margin: 1.25rem 0;
+}
+.copy em {
+  display: block;
+  color: #885525;
+}
+.copy ul {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem 1rem;
+  margin: 1.75rem 0;
+  padding-block: 1.5rem;
+  border-block: 1px solid var(--home-line);
+}
+.copy li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.copy li svg {
+  flex: none;
+  color: #915c28;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.4rem;
+  font-size: 0.9rem;
+  color: white;
+  background: var(--home-ink);
+}
+.link:hover {
+  background: #754322;
+}
+@media (min-width: 960px) {
+  .story {
+    grid-template-columns: 55% 45%;
+  }
+  .scene {
+    aspect-ratio: auto;
+    min-height: 33vw;
+  }
+  .scene::after {
+    background: linear-gradient(to right, transparent 80%, var(--home-ivory));
+  }
+  .bag {
+    max-height: 82%;
+    object-fit: contain;
+    bottom: 9%;
+  }
+  .copy {
+    padding: clamp(3rem, 5vw, 6rem) 5vw clamp(3rem, 5vw, 6rem) 2vw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .copy,
+    .bag {
+      animation: appear linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    .copy:focus-within {
+      animation: none;
+    }
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

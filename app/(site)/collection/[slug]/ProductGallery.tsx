@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ShoppingBag, X, ZoomIn } from 'lucide-react'
 import styles from './product.module.css'
 
 export type ProductImage = { src: string; alt: string }
@@ -64,8 +64,14 @@ export default function ProductGallery({ photos }: { photos: ProductImage[] }) {
         ))}
       </div>
       <dialog ref={dialog} className={styles.dialog} aria-label="Photo agrandie">
-        <button type="button" aria-label="Fermer le zoom" onClick={() => dialog.current?.close()}><X aria-hidden /></button>
-        <Image src={current.src} alt={current.alt} fill sizes="90vw" />
+        <button className={styles.closeZoom} type="button" aria-label="Fermer le zoom" onClick={() => dialog.current?.close()}><X aria-hidden /></button>
+        <Image src={current.src} alt={current.alt} width={1600} height={1200} sizes="96vw" />
+        <div className={styles.zoomOrder}>
+          <button type="submit" form="product-order" className={styles.buy} onClick={() => dialog.current?.close()}>
+            <ShoppingBag size={18} aria-hidden />
+            Commander
+          </button>
+        </div>
       </dialog>
     </section>
   )

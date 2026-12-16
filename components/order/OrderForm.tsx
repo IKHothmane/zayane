@@ -115,7 +115,6 @@ export default function OrderForm() {
                   <input
                     type="checkbox"
                     className="order-tick absolute top-2 right-2 size-5 accent-cognac"
-                    aria-label={`${p.name}, ${formatPrice(p.price)}`}
                     checked={qty > 0}
                     onChange={(e) => setQuantity(p.slug, e.target.checked ? 1 : 0)}
                   />
@@ -126,7 +125,7 @@ export default function OrderForm() {
                     height={120}
                     className="aspect-[4/3] w-full object-contain"
                   />
-                  <span className="mt-1 text-sm leading-tight">{p.short}</span>
+                  <span className="mt-1 text-sm leading-tight font-semibold">{p.model}</span>
                   <span className="text-base font-[650]">
                     {formatPrice(p.price)} <small className="text-[.65rem] font-medium">MAD</small>
                   </span>
@@ -134,7 +133,7 @@ export default function OrderForm() {
                 {qty > 0 && (
                   <div className="order-qty">
                     <QuantityStepper
-                      label={`Quantité : ${p.name}`}
+                      label={`Quantité : ${p.model}`}
                       className="mt-1"
                       value={qty}
                       onChange={(n) => setQuantity(p.slug, n)}
