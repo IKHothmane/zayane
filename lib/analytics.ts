@@ -1,20 +1,44 @@
 'use client'
 import { products } from './catalogue'
 
-import { gaId } from './ga'
+import { gaId, metaPixelId } from './ga'
 
 type Gtag = (...args: unknown[]) => void
 declare global {
   interface Window {
     gtag?: Gtag
     dataLayer?: unknown[]
+    fbq?: (...args: unknown[]) => void
   }
 }
 
 /** Envoie un événement GA4. Sans GA configuré (ou bloqué), ne fait rien. */
 export function track(event: string, params: Record<string, unknown> = {}) {
-  if (!gaId || typeof window === 'undefined' || !window.gtag) return
-  window.gtag('event', event, params)
+  if (typeof window === 'undefined') return
+  if (gaId && window.gtag) window.gtag('event', event, params)
+  trackMeta(event, params)
+}
+
+const metaEvents: Record<string, string> = {
+  view_item: 'ViewContent',
+  add_to_cart: 'AddToCart',
+  begin_checkout: 'InitiateCheckout',
+  purchase: 'Purchase',
+}
+
+/** Évènement standard du pixel Meta (le pixel n'existe qu'après acceptation du visiteur). */
+function trackMeta(event: string, params: Record<string, unknown>) {
+  const name = metaEvents[event]
+  if (!metaPixelId || !name || !window.fbq) return
+  const items = (params.items as { item_id: string; quantity: number }[] | undefined) ?? []
+  window.fbq('track', name, {
+    content_type: 'product',
+    content_ids: items.map((i) => i.item_id),
+    contents: items.map((i) => ({ id: i.item_id, quantity: i.quantity })),
+    num_items: items.reduce((n, i) => n + i.quantity, 0),
+    value: params.value,
+    currency: params.currency,
+  })
 }
 
 /** Articles au format e-commerce GA4, à partir de { slug: quantité }. */

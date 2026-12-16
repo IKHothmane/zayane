@@ -2,13 +2,13 @@
 import Script from 'next/script'
 import Link from 'next/link'
 import { useSyncExternalStore } from 'react'
-import { CONSENT, gaId } from '@/lib/ga'
+import MetaPixel from './MetaPixel'
+import { CONSENT, CONSENT_EVENT as EVENT, gaId } from '@/lib/ga'
 
 /**
  * Google Analytics 4 avec le mode consentement : rien n'est stocké (pas de cookie GA)
  * tant que le visiteur n'a pas accepté la mesure d'audience dans la bannière.
  */
-const EVENT = 'zayane-consent-change'
 const subscribe = (callback: () => void) => {
   window.addEventListener(EVENT, callback)
   return () => window.removeEventListener(EVENT, callback)
@@ -32,6 +32,7 @@ export default function GoogleAnalytics() {
       localStorage.setItem(CONSENT, value)
     } catch {}
     window.gtag?.('consent', 'update', { analytics_storage: value })
+    window.fbq?.('consent', value === 'granted' ? 'grant' : 'revoke')
     window.dispatchEvent(new Event(EVENT))
   }
 
@@ -41,6 +42,7 @@ export default function GoogleAnalytics() {
         src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
         strategy="afterInteractive"
       />
+      <MetaPixel granted={choice === 'granted'} />
       {choice === null && (
         <div
           role="dialog"
@@ -49,8 +51,8 @@ export default function GoogleAnalytics() {
           className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-md border border-ink/20 bg-ivory p-4 text-sm shadow-lg sm:inset-x-6"
         >
           <p>
-            Nous mesurons l’audience du site avec Google Analytics pour l’améliorer. Acceptez-vous
-            les cookies de mesure ?{' '}
+            Nous mesurons l’audience du site avec Google Analytics et le pixel Meta (Facebook, Instagram) pour
+            l’améliorer et mesurer nos publicités. Acceptez-vous les cookies de mesure ?{' '}
             <Link href="/confidentialite" className="underline">
               En savoir plus
             </Link>

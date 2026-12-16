@@ -1,6 +1,12 @@
 /** Identifiant Google Analytics 4 (G-XXXXXXX), lu au moment du build. Vide : aucune mesure. */
 export const gaId = process.env.NEXT_PUBLIC_GA_ID || ''
 
+/** Meta Pixel (Facebook / Instagram). Identifiant public ; le pixel ne se charge qu'après acceptation de la bannière. */
+export const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || '1685096316968203'
+
+/** Évènement émis quand le visiteur fait son choix dans la bannière. */
+export const CONSENT_EVENT = 'zayane-consent-change'
+
 /** Choix du visiteur sur la mesure d'audience (bannière), dans le stockage local. */
 export const CONSENT = 'zayane-consent'
 
