@@ -113,14 +113,20 @@
   margin-top: auto;
 }
 .cartButton {
+  /* Même bouton « Commander » que dans le hero */
   width: 100%;
-  border: 1px solid var(--home-ink);
-  background: transparent;
-  color: var(--home-ink);
+  min-height: 48px;
+  gap: 0.75rem;
+  border: 1px solid #ffe2a1;
+  border-radius: 0.65rem;
+  background: linear-gradient(110deg, #efa536, #ffda80 52%, #f1a534);
+  color: #291504;
+  font-weight: 700;
+  box-shadow: 0 5px 20px #15090033;
 }
 .cartButton:hover {
-  background: var(--home-ink);
-  color: #fff;
+  background: #ffda80;
+  color: #291504;
 }
 .collection :focus-visible,
 .editorial :focus-visible {

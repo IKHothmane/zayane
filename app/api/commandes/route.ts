@@ -85,7 +85,8 @@ export async function POST(req: Request) {
       (s: number, i: { qty: number; prix: number }) => s + i.qty * i.prix,
       0,
     )
-    if (!sheetConfigured()) throw new Error('SHEET')
+    if (!sheetConfigured())
+      return Response.json({ error: 'Demande non enregistrée (code CFG)' }, { status: 503 })
     // Pas de base de données : la commande est enregistrée dans le Google Sheet.
     const id = `ZY-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`
     const order = {
@@ -96,12 +97,26 @@ export async function POST(req: Request) {
       items,
       total,
     }
-    await sendOrder(order)
+    try {
+      await sendOrder(order)
+    } catch (e) {
+      // Code court (sans secret) pour savoir où ça casse en production : GS = Google Sheet.
+      console.error('[commandes] Google Sheet', e)
+      return Response.json(
+        { error: `Demande non enregistrée (code GS${e instanceof Error && e.name === 'TimeoutError' ? '-TIMEOUT' : ''})` },
+        { status: 503 },
+      )
+    }
     // E-mail (Resend) et WhatsApp client : envoyés APRÈS la réponse, en parallèle, pour ne pas faire attendre le client.
     // Un échec n'annule pas la commande déjà enregistrée.
-    after(async () => {
-      await Promise.allSettled([sendOrderEmail(order), sendOrderWhatsApp(order)])
-    })
+    const notify = () => Promise.allSettled([sendOrderEmail(order), sendOrderWhatsApp(order)])
+    try {
+      after(notify)
+    } catch (e) {
+      // Environnement sans after() : on envoie avant de répondre. La commande est déjà enregistrée, elle ne doit pas échouer ici.
+      console.error('[commandes] after()', e)
+      await notify()
+    }
     return Response.json({ id, total }, { status: 201 })
   } catch (e) {
     console.error('[commandes]', e)

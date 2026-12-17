@@ -53,11 +53,19 @@ export default function FeaturedCollection() {
                           <Link href={href}>{product.model}</Link>
                         </h3>
                       </div>
-                      <strong>{formatPrice(product.price)}</strong>
+                      <strong>
+                        <Link href={href} aria-label={`${product.model}, ${formatPrice(product.price)} : voir le produit`}>
+                          {formatPrice(product.price)}
+                        </Link>
+                      </strong>
                     </div>
-                    <p className="text-sm text-ink/70">{product.description}</p>
+                    <p className="text-sm text-ink/70">
+                      <Link href={href} className="block hover:underline">
+                        {product.description}
+                      </Link>
+                    </p>
                     <div className={styles.cardActions}>
-                      <OrderButton slug={product.slug} className={styles.cartButton} />
+                      <OrderButton slug={product.slug} className={styles.cartButton} icon />
                       <QuickView product={product} />
                     </div>
                   </div>
