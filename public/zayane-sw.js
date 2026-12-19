@@ -12,7 +12,7 @@ self.addEventListener('push', (event) => {
       body: data.body,
       tag: data.tag,
       icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      badge: '/icons/badge-96.png', // silhouette : Android n'affiche que la forme (barre d'état)
       vibrate: [200, 100, 200],
     }),
   )
