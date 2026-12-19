@@ -27,17 +27,24 @@ export async function sendOrderPush(order: { id: string; name: string; total: nu
     await Promise.all(
       subscriptions.map(async (subscription) => {
         try {
-          await webpush.sendNotification(subscription, payload, {
+          // web-push chiffre et signe ; l'envoi passe par fetch (compatible Node et Cloudflare Workers).
+          const { endpoint, headers, body } = webpush.generateRequestDetails(subscription, payload, {
             vapidDetails,
             urgency: 'high',
             TTL: 86400,
-            timeout: 10000,
           })
-        } catch (e) {
+          delete (headers as Record<string, unknown>)['Content-Length'] // calculé par fetch
+          const r = await fetch(endpoint, {
+            method: 'POST',
+            headers: Object.fromEntries(Object.entries(headers).map(([k, v]) => [k, String(v)])),
+            body: new Uint8Array(body!),
+            signal: AbortSignal.timeout(10000),
+          })
           // 404 / 410 : abonnement expiré ou révoqué, on le supprime.
-          const status = (e as { statusCode?: number }).statusCode
-          if (status === 404 || status === 410) await removeSubscription(subscription.endpoint)
-          else console.error('[push]', status ?? e)
+          if (r.status === 404 || r.status === 410) await removeSubscription(subscription.endpoint)
+          else if (!r.ok) console.error('[push]', r.status, await r.text())
+        } catch (e) {
+          console.error('[push]', e)
         }
       }),
     )
