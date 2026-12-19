@@ -1,6 +1,7 @@
 import { after } from 'next/server'
 import { products } from '@/lib/catalogue'
 import { sendOrderEmail } from '@/lib/mail'
+import { sendOrderPush } from '@/lib/push'
 import { sendOrderWhatsApp } from '@/lib/whatsapp'
 import { sendOrder, sheetConfigured } from '@/lib/sheet'
 import { addressPattern, limits, minimums, namePattern, phonePattern } from '@/lib/order-limits'
@@ -107,9 +108,10 @@ export async function POST(req: Request) {
         { status: 503 },
       )
     }
-    // E-mail (Resend) et WhatsApp client : envoyés APRÈS la réponse, en parallèle, pour ne pas faire attendre le client.
+    // Notification admin, e-mail (Resend) et WhatsApp client : envoyés APRÈS la réponse, en parallèle, pour ne pas faire attendre le client.
     // Un échec n'annule pas la commande déjà enregistrée.
-    const notify = () => Promise.allSettled([sendOrderEmail(order), sendOrderWhatsApp(order)])
+    const notify = () =>
+      Promise.allSettled([sendOrderPush(order), sendOrderEmail(order), sendOrderWhatsApp(order)])
     try {
       after(notify)
     } catch (e) {

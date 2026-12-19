@@ -3,6 +3,8 @@ import { STATUSES, adminConfigured, isAdmin, statusOf } from '@/lib/admin'
 import { listOrders, sheetConfigured, type SheetOrder } from '@/lib/sheet'
 import { logout, setStatus } from './actions'
 import LoginForm from './LoginForm'
+import PushToggle from './PushToggle'
+import { pushPublicKey } from '@/lib/push'
 import Image from 'next/image'
 import { ArrowUpRight, KeyRound } from 'lucide-react'
 import styles from './login.module.css'
@@ -90,6 +92,8 @@ export default async function Admin() {
           <button className="btn rounded-md">Se déconnecter</button>
         </form>
       </div>
+
+      <PushToggle publicKey={pushPublicKey()} />
 
       {problem && (
         <p role="alert" className="mt-4 rounded-md bg-red-100 p-3 text-sm text-red-900">

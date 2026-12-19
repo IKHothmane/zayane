@@ -59,3 +59,26 @@ export async function listOrders(): Promise<SheetOrder[]> {
 export async function setSheetStatus(id: string, statut: string) {
   await call({ action: 'status', secret: secret(), id, statut })
 }
+
+/** Abonnement d'un appareil aux notifications (format PushSubscription.toJSON()). */
+export type PushDevice = { endpoint: string; keys: { p256dh: string; auth: string } }
+
+export async function addSubscription(subscription: PushDevice) {
+  await call({ action: 'subscribe', secret: secret(), subscription })
+}
+
+export async function removeSubscription(endpoint: string) {
+  await call({ action: 'unsubscribe', secret: secret(), endpoint })
+}
+
+export async function listSubscriptions(): Promise<PushDevice[]> {
+  const r = await fetch(`${url()}?action=subs&secret=${encodeURIComponent(secret())}`, {
+    signal: AbortSignal.timeout(15000),
+    cache: 'no-store',
+  })
+  const j = (await r.json()) as { ok: boolean; error?: string; subscriptions?: PushDevice[] }
+  if (!r.ok || !j.ok) throw new Error(j.error ?? 'Lecture impossible')
+  // Ancienne version du script : pas de champ « subscriptions ».
+  if (!j.subscriptions) throw new Error('script Google à mettre à jour (nouvelle version)')
+  return j.subscriptions
+}

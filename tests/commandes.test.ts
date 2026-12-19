@@ -4,11 +4,13 @@ import { POST } from '@/app/api/commandes/route'
 import { products, formatPrice } from '@/lib/catalogue'
 import { sendOrder } from '@/lib/sheet'
 import { sendOrderEmail } from '@/lib/mail'
+import { sendOrderPush } from '@/lib/push'
 import { sendOrderWhatsApp } from '@/lib/whatsapp'
 
 vi.mock('next/server', () => ({ after: (fn: () => Promise<void>) => fn() }))
 vi.mock('@/lib/sheet', () => ({ sheetConfigured: () => true, sendOrder: vi.fn() }))
 vi.mock('@/lib/mail', () => ({ sendOrderEmail: vi.fn() }))
+vi.mock('@/lib/push', () => ({ sendOrderPush: vi.fn() }))
 vi.mock('@/lib/whatsapp', () => ({ sendOrderWhatsApp: vi.fn() }))
 
 const item = { slug: products[0].slug, qty: 2 }
@@ -52,7 +54,7 @@ test('recalcule les prix et transmet uniquement la commande validée', async () 
       qty,
     })),
   }
-  for (const fn of [sendOrder, sendOrderEmail, sendOrderWhatsApp]) {
+  for (const fn of [sendOrder, sendOrderPush, sendOrderEmail, sendOrderWhatsApp]) {
     expect(fn).toHaveBeenCalledTimes(1)
     expect(fn).toHaveBeenCalledWith(order)
   }
@@ -76,10 +78,12 @@ test.each([
   expect(sendOrder).not.toHaveBeenCalled()
   expect(sendOrderWhatsApp).not.toHaveBeenCalled()
   expect(sendOrderEmail).not.toHaveBeenCalled()
+  expect(sendOrderPush).not.toHaveBeenCalled()
 })
 test('aucune notification en cas de panne du tableur', async () => {
   vi.mocked(sendOrder).mockRejectedValueOnce(new Error('offline'))
   expect((await submit(valid)).status).toBe(503)
+  expect(sendOrderPush).not.toHaveBeenCalled()
   expect(sendOrderEmail).not.toHaveBeenCalled()
   expect(sendOrderWhatsApp).not.toHaveBeenCalled()
 })

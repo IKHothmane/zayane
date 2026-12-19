@@ -32,6 +32,32 @@ const STATUTS = {
   Annulée: '#F4CCCC',
 }
 const STATUT_COL = 3
+// Onglet des appareils abonnés aux notifications de /zayane : une ligne par appareil (adresse, abonnement).
+const SHEET_SUBS = 'Notifications'
+
+function subsSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet()
+  return ss.getSheetByName(SHEET_SUBS) || ss.insertSheet(SHEET_SUBS)
+}
+
+function subsRows_(sh) {
+  const n = sh.getLastRow()
+  return n ? sh.getRange(1, 1, n, 2).getValues() : []
+}
+
+/** Ajoute, remplace ou supprime (sans abonnement) la ligne d'un appareil. */
+function saveSubscription_(endpoint, subscription) {
+  const lock = LockService.getScriptLock()
+  lock.waitLock(10000)
+  try {
+    const sh = subsSheet_()
+    const rows = subsRows_(sh)
+    for (let k = rows.length - 1; k >= 0; k--) if (rows[k][0] === endpoint) sh.deleteRow(k + 1)
+    if (subscription) sh.appendRow([endpoint, JSON.stringify(subscription)])
+  } finally {
+    lock.releaseLock()
+  }
+}
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet()
@@ -110,6 +136,8 @@ function doGet(e) {
       })
     if (p.secret !== SECRET)
       return json_({ ok: false, error: 'la clé du script est différente du mot de passe du site' })
+    if (p.action === 'subs')
+      return json_({ ok: true, subscriptions: subsRows_(subsSheet_()).map((r) => JSON.parse(r[1])) })
     if (p.action !== 'list') return json_({ ok: true })
     const sh = sheet_()
     const n = sh.getLastRow() - 1
@@ -140,6 +168,14 @@ function doPost(e) {
       return json_({ ok: false, error: 'SECRET non défini dans le script' })
     if (d.secret !== SECRET)
       return json_({ ok: false, error: 'la clé du script est différente du mot de passe du site' })
+    if (d.action === 'subscribe') {
+      saveSubscription_(d.subscription.endpoint, d.subscription)
+      return json_({ ok: true })
+    }
+    if (d.action === 'unsubscribe') {
+      saveSubscription_(d.endpoint, null)
+      return json_({ ok: true })
+    }
     const sh = sheet_()
     if (sh.getLastRow() < 1) installer()
     // Changement de statut depuis la page d'administration du site.
