@@ -71,6 +71,14 @@ export default function ProductDetails({ product }: { product: Product }) {
                   <dt>Capacité</dt>
                   <dd>{product.size.capacity}</dd>
                 </div>
+                <div>
+                  <dt>En cabine</dt>
+                  <dd>
+                    <Link href="/journal/sac-cabine-cuir-dimensions">
+                      Comparer avec les règles des compagnies aériennes
+                    </Link>
+                  </dd>
+                </div>
               </>
             )}
             <div>
@@ -94,6 +102,9 @@ export default function ProductDetails({ product }: { product: Product }) {
             prolongée au soleil. Si le cuir prend l’humidité, laissez-le sécher à l’air libre, loin
             d’une source de chaleur.
           </p>
+          <Link href="/journal/entretenir-son-sac-en-cuir">
+            Lire nos conseils pour entretenir un sac en cuir
+          </Link>
         </details>
         <details>
           <summary>Livraison et retours</summary>

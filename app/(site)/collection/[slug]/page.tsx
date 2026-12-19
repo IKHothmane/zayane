@@ -89,7 +89,7 @@ export default async function Page({ params }: Props) {
         <ProductDetails product={product} />
         {guides.length > 0 && (
           <section className={styles.reveal} aria-labelledby="product-guides">
-            <h2 id="product-guides">Nos conseils</h2>
+            <h2 id="product-guides">Nos conseils autour du {product.model}</h2>
             <ul className="mt-4 space-y-2">
               {guides.map((a) => (
                 <li key={a.slug}>

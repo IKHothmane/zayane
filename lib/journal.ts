@@ -25,6 +25,8 @@ export type Article = {
   /** Date de la dernière mise à jour importante, si différente */
   updated?: string
   intro?: string
+  /** Autres articles à lire ensuite (slugs du journal), affichés en fin d’article. */
+  related?: string[]
   sections: { heading: string; text?: string; blocks?: Block[] }[]
 }
 
@@ -38,6 +40,8 @@ const heritage = bySlug('sac-voyage-cuir-heritage')
 const atlas = bySlug('sac-voyage-cuir-atlas')
 const cognac = bySlug('sac-voyage-cuir-cognac')
 const link = (p: Product) => `[${p.model}](/collection/${p.slug})`
+/** Lien vers une fiche avec une ancre descriptive (ex. « sac de voyage en cuir Heritage »). */
+const linkAs = (p: Product, label: string) => `[${label}](/collection/${p.slug})`
 const prices = products.map((p) => p.price)
 const priceRange = `de ${formatPrice(Math.min(...prices))} à ${formatPrice(Math.max(...prices))}`
 const returnDays = business.returns?.days
@@ -115,6 +119,11 @@ export const articles: Article[] = [
     image: 'zayane-aeroport.webp',
     alt: 'Sac de voyage en cuir et tissage rouge avec un passeport, dans un aéroport',
     date: '2026-12-16',
+    related: [
+      'choisir-son-sac-de-voyage',
+      'destinations-week-end-maroc',
+      'entretenir-son-sac-en-cuir',
+    ],
     intro:
       'Partir avec un seul sac en cabine fait gagner du temps à l’arrivée. Encore faut-il que le sac respecte les dimensions de la compagnie. Voici les règles des compagnies les plus utilisées au départ du Maroc, et ce qu’elles veulent dire pour un sac de voyage en cuir.',
     sections: [
@@ -158,7 +167,7 @@ export const articles: Article[] = [
             },
           },
           {
-            p: `Le ${link(heritage)} et l’${link(atlas)} mesurent ${heritage.size?.dimensions ?? missingSize.toLowerCase()}, pour ${heritage.size?.capacity ?? 'une capacité à préciser'}. Ils respectent le bagage cabine de Royal Air Maroc et le grand bagage cabine d’easyJet. Chez Air Arabia et avec l’option Priority de Ryanair, ils dépassent de 5 cm en profondeur : un sac souple peu rempli se tasse, mais c’est l’agent d’embarquement qui décide.`,
+            p: `Le ${link(heritage)} et le ${link(atlas)} mesurent ${heritage.size?.dimensions ?? missingSize.toLowerCase()}, pour ${heritage.size?.capacity ?? 'une capacité à préciser'}. Ils respectent le bagage cabine de Royal Air Maroc et le grand bagage cabine d’easyJet. Chez Air Arabia et avec l’option Priority de Ryanair, ils dépassent de 5 cm en profondeur : un sac souple peu rempli se tasse, mais c’est l’agent d’embarquement qui décide.`,
           },
           {
             p: `Pour le ${link(vintage)} et le ${link(cognac)}, les dimensions seront bientôt indiquées sur leurs fiches. En attendant, demandez-les-nous sur WhatsApp avant de réserver votre vol.`,
@@ -208,6 +217,11 @@ export const articles: Article[] = [
     image: 'packaging.webp',
     alt: 'Sac de voyage en cuir cognac dans un coffret noir à ruban doré',
     date: '2026-12-16',
+    related: [
+      'choisir-son-sac-de-voyage',
+      'sac-cabine-cuir-dimensions',
+      'entretenir-son-sac-en-cuir',
+    ],
     intro:
       'Trouver un cadeau pour un homme qui a déjà tout n’est pas simple. Un sac de voyage en cuir sert pendant des années, à chaque déplacement, et le cuir gagne du caractère avec le temps. Voici comment choisir le bon modèle.',
     sections: [
@@ -229,13 +243,16 @@ export const articles: Article[] = [
         heading: 'Quel sac selon sa façon de voyager ?',
         blocks: [
           {
-            p: `**Il voyage souvent pour le travail.** Le ${link(cognac)} est en cuir de chèvre couleur cognac, souple et léger, avec une poche extérieure zippée et un intérieur doublé. Il garde une allure sobre en réunion comme à l’hôtel.`,
+            p: `**Il voyage souvent pour le travail.** Le ${linkAs(cognac, 'sac de voyage Cognac en cuir de chèvre')} est en cuir de chèvre couleur cognac, souple et léger, avec une poche extérieure zippée et un intérieur doublé. Il garde une allure sobre en réunion comme à l’hôtel.`,
           },
           {
             p: `**Il part en week-end ou fait du sport.** Le ${link(vintage)} est en cuir de vache au style vintage, avec des poignées renforcées, une bandoulière réglable et amovible et des poches latérales.`,
           },
           {
-            p: `**Il aime l’artisanat marocain.** Le ${link(heritage)} associe le cuir à un tissage marocain aux motifs géométriques rouges. L’${link(atlas)} marie un cuir camel et un tissu berbère aux motifs amazighs, et convient aussi à une femme.`,
+            p: `**Il aime l’artisanat marocain.** Le ${link(heritage)} associe le cuir à un tissage marocain aux motifs géométriques rouges. Le ${link(atlas)} marie un cuir camel et un tissu berbère aux motifs amazighs, et convient aussi à une femme.`,
+          },
+          {
+            p: 'Pour comparer les cuirs, les finitions et les volumes, lisez notre guide [quel sac de voyage en cuir choisir](/journal/choisir-son-sac-de-voyage).',
           },
         ],
       },
@@ -282,7 +299,12 @@ export const articles: Article[] = [
     image: 'blog-choisir-sac.webp',
     alt: 'Sac de voyage en cuir cognac sur un muret à Marrakech',
     date: '2026-12-10',
-    updated: '2026-12-16',
+    updated: '2026-12-19',
+    related: [
+      'sac-cabine-cuir-dimensions',
+      'idee-cadeau-homme-maroc',
+      'entretenir-son-sac-en-cuir',
+    ],
     intro:
       'Un sac de voyage en cuir s’achète pour des années. Avant de choisir, posez-vous quatre questions : combien de jours partez-vous, quel cuir vous convient, quelles finitions vous seront utiles et quel style vous ressemble.',
     sections: [
@@ -293,7 +315,7 @@ export const articles: Article[] = [
             p: 'Listez ce que vous emportez pour un séjour type, puis choisissez le volume qui le contient sans forcer sur la fermeture. Un sac trop plein s’use plus vite et se porte mal.',
           },
           {
-            p: `Pour un week-end ou un court séjour, un sac d’une trentaine de litres suffit souvent. Le ${link(heritage)} et l’${link(atlas)} offrent ${heritage.size?.capacity ?? 'une capacité à préciser'}. Si vous prenez l’avion, lisez aussi notre article sur les [dimensions des sacs cabine](/journal/sac-cabine-cuir-dimensions).`,
+            p: `Pour un week-end ou un court séjour, un sac d’une trentaine de litres suffit souvent. Le ${linkAs(heritage, 'sac de voyage Heritage en cuir et tissage marocain')} et le ${linkAs(atlas, 'sac Atlas en cuir camel et tissu berbère')} offrent ${heritage.size?.capacity ?? 'une capacité à préciser'}. Si vous prenez l’avion, lisez aussi notre article sur les [dimensions des sacs cabine](/journal/sac-cabine-cuir-dimensions).`,
           },
         ],
       },
@@ -301,10 +323,10 @@ export const articles: Article[] = [
         heading: 'Cuir de vache ou cuir de chèvre ?',
         blocks: [
           {
-            p: `Le cuir de vache est épais et résistant. Il se patine avec le temps et supporte bien les voyages répétés : c’est le cuir du ${link(vintage)}, du ${link(heritage)} et de l’${link(atlas)}.`,
+            p: `Le cuir de vache est épais et résistant. Il se patine avec le temps et supporte bien les voyages répétés : c’est le cuir du ${link(vintage)}, du ${link(heritage)} et du ${link(atlas)}.`,
           },
           {
-            p: `Le cuir de chèvre est plus fin, plus souple et plus léger. C’est le cuir du ${link(cognac)}, pensé pour les voyages d’affaires et les déplacements fréquents.`,
+            p: `Le cuir de chèvre est plus fin, plus souple et plus léger. C’est le cuir du ${linkAs(cognac, 'sac Cognac')}, pensé pour les voyages d’affaires et les déplacements fréquents.`,
           },
           {
             p: 'Dans tous les cas, choisissez du cuir véritable : il dure plus longtemps que le cuir synthétique et prend du caractère au lieu de se craqueler.',
@@ -323,7 +345,7 @@ export const articles: Article[] = [
             ],
           },
           {
-            p: `Le ${link(vintage)} a des poignées renforcées, une bandoulière amovible et des poches latérales. L’${link(atlas)} a une fermeture à double curseur et des poches latérales zippées. Le ${link(cognac)} a une poche extérieure zippée et un intérieur doublé avec poche zippée.`,
+            p: `Le ${link(vintage)} a des poignées renforcées, une bandoulière amovible et des poches latérales. Le ${link(atlas)} a une fermeture à double curseur et des poches latérales zippées. Le ${link(cognac)} a une poche extérieure zippée et un intérieur doublé avec poche zippée.`,
           },
         ],
       },
@@ -331,7 +353,7 @@ export const articles: Article[] = [
         heading: 'Quel style pour quel usage ?',
         blocks: [
           {
-            p: `Pour le travail, une ligne sobre en cuir uni passe partout : ${link(vintage)} ou ${link(cognac)}. Pour un sac qui raconte le Maroc, le ${link(heritage)} et l’${link(atlas)} associent le cuir à un tissage traditionnel.`,
+            p: `Pour le travail, une ligne sobre en cuir uni passe partout : ${link(vintage)} ou ${link(cognac)}. Pour un sac qui raconte le Maroc, le ${link(heritage)} et le ${link(atlas)} associent le cuir à un tissage traditionnel. Vous cherchez un sac à offrir ? Lisez nos [idées de cadeau pour homme](/journal/idee-cadeau-homme-maroc).`,
           },
           {
             table: {
@@ -363,6 +385,8 @@ export const articles: Article[] = [
     image: 'blog-entretien-cuir.webp',
     alt: 'Rouleaux de cuir cognac et noir',
     date: '2026-12-10',
+    updated: '2026-12-19',
+    related: ['choisir-son-sac-de-voyage', 'sac-cabine-cuir-dimensions'],
     sections: [
       {
         heading: 'Que faire après chaque voyage ?',
@@ -376,6 +400,15 @@ export const articles: Article[] = [
         heading: 'Comment le ranger ?',
         text: 'Dans un endroit sec et aéré, légèrement rempli pour garder sa forme, à l’abri du soleil direct.',
       },
+      {
+        heading: 'Ces conseils valent-ils pour tous les sacs ZAYANE ?',
+        blocks: [
+          {
+            p: `Oui. Ils conviennent au cuir de vache du ${link(vintage)}, du ${link(heritage)} et du ${link(atlas)}, comme au cuir de chèvre, plus fin, du ${link(cognac)}. Pour comparer ces cuirs avant d’acheter, lisez notre guide [quel sac de voyage en cuir choisir](/journal/choisir-son-sac-de-voyage).`,
+          },
+          { products: [vintage.slug, heritage.slug, atlas.slug, cognac.slug] },
+        ],
+      },
     ],
   },
   {
@@ -385,6 +418,8 @@ export const articles: Article[] = [
     image: 'blog-voyage-maroc.webp',
     alt: 'Mosquée Hassan II à Casablanca face à l’océan',
     date: '2026-12-10',
+    updated: '2026-12-19',
+    related: ['sac-cabine-cuir-dimensions', 'choisir-son-sac-de-voyage'],
     sections: [
       {
         heading: 'Envie d’océan ?',
@@ -397,6 +432,15 @@ export const articles: Article[] = [
       {
         heading: 'Envie de médina ?',
         text: 'Fès, pour prendre le temps de parcourir Fès el-Bali et ses ateliers.',
+      },
+      {
+        heading: 'Quel sac emporter pour un week-end ?',
+        blocks: [
+          {
+            p: `Pour deux ou trois jours, un sac de voyage souple d’une trentaine de litres suffit et se porte facilement dans les ruelles d’une médina. Le ${linkAs(heritage, 'sac de voyage Heritage')} et le ${linkAs(atlas, 'sac de voyage Atlas')} offrent ${heritage.size?.capacity ?? 'une capacité à préciser'}. Vous partez en avion ? Vérifiez d’abord les [dimensions acceptées en cabine](/journal/sac-cabine-cuir-dimensions).`,
+          },
+          { products: [heritage.slug, atlas.slug, vintage.slug] },
+        ],
       },
     ],
   },

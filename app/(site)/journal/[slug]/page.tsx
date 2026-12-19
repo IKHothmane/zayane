@@ -43,6 +43,9 @@ export default async function ArticlePage({ params }: Props) {
   if (!a) notFound()
   const url = `${site}/journal/${slug}`
   const src = image(a.image)
+  const related = (a.related ?? [])
+    .map((s) => articles.find((other) => other.slug === s))
+    .filter((other) => other !== undefined)
   return (
     <Page title={a.title}>
       <JsonLd
@@ -83,6 +86,23 @@ export default async function ArticlePage({ params }: Props) {
       </p>
       <Photo file={a.image} alt={a.alt} ratio="aspect-video" className="mt-4 mb-6" />
       <ArticleBody article={a} />
+      {related.length > 0 && (
+        <section aria-labelledby="related-articles" className="mt-10">
+          <h2 id="related-articles">À lire aussi</h2>
+          <ul className="mt-4 space-y-2">
+            {related.map((r) => (
+              <li key={r.slug}>
+                <Link
+                  href={`/journal/${r.slug}`}
+                  className="inline-flex min-h-11 items-center underline underline-offset-4"
+                >
+                  {r.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <Link href="/journal" className="btn mt-10">
         Tous les articles
       </Link>
