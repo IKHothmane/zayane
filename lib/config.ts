@@ -68,7 +68,9 @@ export const business = {
   } as Record<string, ProductCommerce | null>,
   social: {
     Instagram: 'https://www.instagram.com/zayanecuir' as string | null,
-    Facebook: 'https://www.facebook.com/share/1KzwyHDy4U/' as string | null,
+    // Adresse directe de la Page (un lien « share/ » est une redirection que Google ne relie pas à la marque).
+    Facebook: 'https://www.facebook.com/1465910119945404' as string | null,
+    Etsy: 'https://www.etsy.com/shop/ZayaneLeather' as string | null,
     TikTok: null as string | null,
   },
 }

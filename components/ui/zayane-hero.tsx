@@ -160,7 +160,7 @@ export default function ZayaneHero() {
         <ZayaneProductSelector products={items}>
           <Image
             src="/logo.png"
-            alt=""
+            alt="ZAYANE"
             width={108}
             height={72}
             className="hero-logo mx-auto mb-5 mix-blend-screen lg:mx-0"
@@ -169,6 +169,7 @@ export default function ZayaneHero() {
             id="hero-title"
             className="hero-rise mt-4 text-5xl leading-[1.02] sm:text-6xl xl:text-7xl"
           >
+            <span className="sr-only">ZAYANE : </span>
             Sacs de voyage en cuir au Maroc
           </h1>
           <p className="mx-auto mt-5 max-w-md lg:mx-0">

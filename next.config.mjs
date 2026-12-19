@@ -76,7 +76,14 @@ const config = {
       destination: `/images/produits/${to}`,
       permanent: true,
     }))
-    return [...pages, ...photos]
+    // www répond aussi : une seule adresse pour Google.
+    const www = {
+      source: '/:path*',
+      has: [{ type: 'host', value: 'www.zayane.ma' }],
+      destination: 'https://zayane.ma/:path*',
+      permanent: true,
+    }
+    return [www, ...pages, ...photos]
   },
 }
 

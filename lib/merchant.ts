@@ -72,7 +72,7 @@ export function organization() {
     '@type': 'OnlineStore',
     '@id': organizationId,
     name: brand,
-    alternateName: ['Zayane', 'ZAYANE Cuir'],
+    alternateName: ['Zayane', 'ZAYANE Cuir', 'Zayane Maroc', 'zayane.ma'],
     legalName: legalName ?? undefined,
     url: site,
     logo: site + '/logo.png',
@@ -114,26 +114,29 @@ export function productOffer(product: Product) {
     hasMerchantReturnPolicy: business.returns
       ? { '@id': site + returnPath + '#policy' }
       : undefined,
-    shippingDetails:
-      rates.length && handlingDays && transitDays
-        ? rates.map((rate) => ({
-            '@type': 'OfferShippingDetails',
-            shippingDestination: {
-              '@type': 'DefinedRegion',
-              addressCountry: business.country,
-              addressRegion: rate.region,
-            },
-            shippingRate: {
-              '@type': 'MonetaryAmount',
-              value: shippingPrice(rate.price, product.price),
-              currency: business.currency,
-            },
-            deliveryTime: {
-              '@type': 'ShippingDeliveryTime',
-              handlingTime: time(handlingDays),
-              transitTime: time(transitDays),
-            },
-          }))
-        : undefined,
+    // Sans délais détaillés confirmés, on annonce quand même le tarif et le pays.
+    shippingDetails: rates.length
+      ? rates.map((rate) => ({
+          '@type': 'OfferShippingDetails',
+          shippingDestination: {
+            '@type': 'DefinedRegion',
+            addressCountry: business.country,
+            addressRegion: rate.region,
+          },
+          shippingRate: {
+            '@type': 'MonetaryAmount',
+            value: shippingPrice(rate.price, product.price),
+            currency: business.currency,
+          },
+          deliveryTime:
+            handlingDays && transitDays
+              ? {
+                  '@type': 'ShippingDeliveryTime',
+                  handlingTime: time(handlingDays),
+                  transitTime: time(transitDays),
+                }
+              : undefined,
+        }))
+      : undefined,
   }
 }
