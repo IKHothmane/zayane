@@ -1,6 +1,7 @@
 'use client'
 import Script from 'next/script'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
 import MetaPixel from './MetaPixel'
 import { CONSENT, CONSENT_EVENT as EVENT, gaId } from '@/lib/ga'
@@ -25,6 +26,9 @@ export default function GoogleAnalytics() {
   // Côté serveur : « pending », pour ne jamais afficher la bannière avant de lire le choix enregistré.
   const choice = useSyncExternalStore(subscribe, read, () => 'pending')
 
+  // Pas de bannière sur les fiches produits : rien ne doit gêner la commande.
+  const product = usePathname().startsWith('/collection/')
+
   if (!gaId) return null
 
   const decide = (value: 'granted' | 'denied') => {
@@ -43,7 +47,7 @@ export default function GoogleAnalytics() {
         strategy="afterInteractive"
       />
       <MetaPixel granted={choice === 'granted'} />
-      {choice === null && (
+      {choice === null && !product && (
         <div
           role="dialog"
           data-cookie-consent=""
@@ -51,8 +55,9 @@ export default function GoogleAnalytics() {
           className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-md border border-ink/20 bg-ivory p-4 text-sm shadow-lg sm:inset-x-6"
         >
           <p>
-            Nous mesurons l’audience du site avec Google Analytics et le pixel Meta (Facebook, Instagram) pour
-            l’améliorer et mesurer nos publicités. Acceptez-vous les cookies de mesure ?{' '}
+            Nous mesurons l’audience du site avec Google Analytics et le pixel Meta (Facebook,
+            Instagram) pour l’améliorer et mesurer nos publicités. Acceptez-vous les cookies de
+            mesure ?{' '}
             <Link href="/confidentialite" className="underline">
               En savoir plus
             </Link>
