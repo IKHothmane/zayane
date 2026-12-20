@@ -1,8 +1,9 @@
 @import 'tailwindcss';
 
-@media (max-width: 760px) {
-  body:has([data-cookie-consent]) [data-floating-whatsapp] {
-    top: calc(7.5rem + env(safe-area-inset-top));
+/* Sur mobile, la bannière cookies est en haut pour ne jamais cacher les boutons « Commander ». */
+@media (max-width: 899px) {
+  body [data-cookie-consent] {
+    top: calc(0.75rem + env(safe-area-inset-top));
     bottom: auto;
   }
 }
