@@ -91,7 +91,11 @@ export default async function Page({ params }: Props) {
           <span aria-current="page">{product.model}</span>
         </nav>
         <div className={styles.hero}>
-          <ProductGallery key={slug} photos={photos} />
+          <ProductGallery
+            key={slug}
+            photos={photos}
+            video={slug === 'sac-voyage-cuir-heritage' ? '/videos/heritage.mp4' : undefined}
+          />
           <ProductSummary product={product} />
         </div>
         <Reviews />
