@@ -28,7 +28,11 @@ const fields = [
   },
 ] as const
 
-export default function OrderForm() {
+export default function OrderForm({
+  submitLabel = 'Envoyer la demande',
+}: {
+  submitLabel?: string
+}) {
   const cart = useCart()
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -134,7 +138,7 @@ export default function OrderForm() {
           </fieldset>
           <button
             type="button"
-            className="btn w-full rounded-md"
+            className="btn order-edit-cart w-full rounded-md"
             hidden={!mobile}
             disabled={!count}
             onClick={() => setEditing(false)}
@@ -185,7 +189,7 @@ export default function OrderForm() {
             <button
               type="button"
               disabled={busy}
-              className="min-h-11 underline underline-offset-4"
+              className="order-edit-cart min-h-11 rounded-md px-4"
               onClick={() => setEditing(true)}
             >
               Modifier le panier
@@ -243,7 +247,7 @@ export default function OrderForm() {
               disabled={busy}
             >
               {busy && <span className="order-spinner" aria-hidden="true" />}
-              {busy ? 'Envoi en cours…' : 'Envoyer la demande'}
+              {busy ? 'Envoi en cours…' : submitLabel}
             </button>
             <p className="mt-2 text-center text-xs">Paiement à la livraison, après confirmation.</p>
             <p

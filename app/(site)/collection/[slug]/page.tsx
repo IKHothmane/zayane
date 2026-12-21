@@ -1,3 +1,4 @@
+import FloatingOrder from './FloatingOrder'
 import ReviewForm from '@/components/home/ReviewForm'
 import Reviews from '@/components/home/Reviews'
 import type { Metadata } from 'next'
@@ -83,6 +84,7 @@ export default async function Page({ params }: Props) {
         />
         <JsonLd data={breadcrumb([[product.model, path]])} />
         <TrackViewItem slug={slug} />
+        <FloatingOrder />
         <nav aria-label="Fil d’Ariane" className={styles.breadcrumb}>
           <Link href="/">Accueil</Link>
           <span aria-hidden>/</span>

@@ -13,9 +13,9 @@ export function PromoAmount({
 }: {
   regular: number
   sale: number
-  /** Pastille « -10 % » après le prix réduit */
+  /** Pastille « -20 % » après le prix réduit */
   badge?: boolean
-  /** Version phrase : « 792 DH au lieu de 880 DH jusqu’au 31 décembre » */
+  /** Version phrase : « 704 DH au lieu de 880 DH jusqu’au 31 décembre » */
   text?: boolean
 }) {
   return (

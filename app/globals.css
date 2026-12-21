@@ -439,6 +439,13 @@ body:has(.order-dialog[open]) {
     line-height: 1.35;
   }
 }
+.order-edit-cart,
+.order-dialog .order-total .btn {
+  border: 1px solid #ffe2a1;
+  background: linear-gradient(110deg, #efa536, #ffda80 52%, #f1a534);
+  color: #291504;
+  font-weight: 700;
+}
 .order-total {
   padding-block: 0.75rem;
 }

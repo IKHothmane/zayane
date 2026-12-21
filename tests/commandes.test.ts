@@ -103,13 +103,13 @@ test('catalogue complet et prix avec une seule devise', () => {
   }
 })
 
-test('offre -10 % : prix arrondi au dirham et fin le 31 décembre à minuit (heure du Maroc)', () => {
-  expect(discounted(880)).toBe(792)
-  expect(discounted(899)).toBe(809)
-  expect(discounted(1230)).toBe(1107)
+test('offre -20 % : prix arrondi au dirham et fin le 31 décembre à minuit (heure du Maroc)', () => {
+  expect(discounted(880)).toBe(704)
+  expect(discounted(899)).toBe(719)
+  expect(discounted(1230)).toBe(984)
   expect(isPromoActive(Date.parse('2026-12-31T23:59:59+01:00'))).toBe(true)
   expect(isPromoActive(Date.parse('2027-01-01T00:00:00+01:00'))).toBe(false)
   expect(currentPrice(880, Date.parse('2027-01-01T00:00:00+01:00'))).toBe(880)
-  expect(currentPrice(880, Date.parse('2026-12-25T12:00:00+01:00'))).toBe(792)
+  expect(currentPrice(880, Date.parse('2026-12-25T12:00:00+01:00'))).toBe(704)
   expect(promoFeedDates).toBe('2026-12-21T00:00+0100/2027-01-01T00:00+0100')
 })

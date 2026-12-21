@@ -1,5 +1,5 @@
 /**
- * Offre temporaire : -10 % sur tous les sacs, jusqu’au 31 décembre 2026 à 23 h 59 (heure du Maroc).
+ * Offre temporaire : -20 % sur tous les sacs, jusqu’au 31 décembre 2026 à 23 h 59 (heure du Maroc).
  *
  * Tout le site lit ce fichier : prix affichés, panier, commande (Google Sheet, e-mail, WhatsApp),
  * données structurées Google et flux Merchant. À `endsAt`, tout revient seul au prix normal,
@@ -8,16 +8,18 @@
  * Pour arrêter l’offre plus tôt : mettre `endsAt` dans le passé et redéployer.
  * Pour une nouvelle offre : changer les valeurs ci-dessous.
  */
+const percent = 20
+
 export const promo = {
-  percent: 10,
+  percent,
   // Heure du Maroc (UTC+1 ; le passage à UTC+0 du ramadan ne commence qu’en février 2027).
   startsAt: '2026-12-21T00:00:00+01:00',
   endsAt: '2027-01-01T00:00:00+01:00',
   /** Dernier jour de l’offre, pour `priceValidUntil` (Google). */
   lastDay: '2026-12-31',
-  badge: '-10 %',
+  badge: `-${percent} %`,
   until: 'jusqu’au 31 décembre',
-  banner: '-10 % sur tous les sacs jusqu’au 31 décembre',
+  banner: `-${percent} % sur tous les sacs jusqu’au 31 décembre`,
 }
 
 const start = Date.parse(promo.startsAt)

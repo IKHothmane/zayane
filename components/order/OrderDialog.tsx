@@ -41,7 +41,7 @@ export default function OrderDialog() {
           <X size={20} aria-hidden="true" />
         </button>
       </div>
-      <div className="px-4 pt-4 sm:px-6">{open && <OrderForm />}</div>
+      <div className="px-4 pt-4 sm:px-6">{open && <OrderForm submitLabel="Commander" />}</div>
     </dialog>
   )
 }

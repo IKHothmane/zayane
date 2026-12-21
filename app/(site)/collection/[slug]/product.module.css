@@ -234,12 +234,114 @@
   width: 100%;
   padding: 0.8rem 1rem;
   min-height: 3rem;
-  border: 1px solid var(--gold);
+  border: 1px solid #ffe2a1;
   border-radius: 2rem;
-  background: var(--chocolate);
-  color: var(--ivory);
+  background: linear-gradient(110deg, #efa536, #ffda80 52%, #f1a534);
+  color: #291504;
   font-weight: 650;
   cursor: pointer;
+}
+.magnet {
+  position: sticky;
+  top: calc(4.75rem + env(safe-area-inset-top));
+  z-index: 20;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 0 -3rem auto;
+}
+.buy.floatingBuy {
+  position: relative;
+  height: 100%;
+  touch-action: manipulation;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px #29150433;
+}
+.breadcrumb {
+  min-height: 3rem;
+  padding-right: 3.75rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .floatingBuy {
+    transition: transform 240ms ease-out;
+  }
+  .magnet:not([data-pull]) .floatingBuy:not(:hover, :focus-visible, :active) {
+    animation: orderBounce 4s 1s infinite;
+  }
+  .magnet[data-pull] .floatingBuy {
+    transform: translate(var(--pull-x), var(--pull-y)) scale(1.08);
+    transition-duration: 100ms;
+  }
+  .spark {
+    position: absolute;
+    pointer-events: none;
+    width: 9px;
+    height: 3px;
+    top: calc(50% - 1.5px);
+    left: calc(50% - 4.5px);
+    border-radius: 100%;
+    background: linear-gradient(90deg, #fff8cf, #e5901a);
+    box-shadow: 0 0 5px #d89129;
+    opacity: 0;
+  }
+  .magnet[data-pull] .spark,
+  .floatingBuy:active .spark {
+    animation-name: drawIn;
+    animation-duration: 830ms;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in;
+  }
+  .floatingBuy svg {
+    animation: bagSwing 3s ease-in-out infinite;
+    transform-origin: 50% 25%;
+  }
+  .magnet[data-pull] svg,
+  .floatingBuy:active svg {
+    animation: none;
+  }
+}
+@keyframes orderBounce {
+  0%, 10%, 17%, 100% {
+    translate: 0 0;
+    animation-timing-function: ease-out;
+  }
+  5% {
+    translate: 0 -10px;
+    animation-timing-function: ease-in;
+  }
+  13.5% {
+    translate: 0 -4px;
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes drawIn {
+  from {
+    transform: translateX(60px) scale(0.4);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(9px) scale(0.15);
+    opacity: 0;
+  }
+}
+@keyframes bagSwing {
+  0%,
+  48%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translateY(-3px) rotate(-13deg);
+  }
+  24% {
+    transform: rotate(10deg);
+  }
+  36% {
+    transform: translateY(-1px) rotate(-5deg);
+  }
 }
 .buy:disabled {
   opacity: 0.65;
