@@ -2,6 +2,7 @@ import Image, { getImageProps } from 'next/image'
 import { preload } from 'react-dom'
 import JsonLd from '@/components/JsonLd'
 import { products } from '@/lib/catalogue'
+import { currentPrice } from '@/lib/promo'
 import { image } from '@/lib/images'
 import { site } from '@/lib/seo'
 import ZayaneProductSelector, { type HeroProduct } from './zayane-product-selector'
@@ -118,7 +119,7 @@ export default function ZayaneHero() {
               url: `${site}/collection/${p.slug}`,
               offers: {
                 '@type': 'Offer',
-                price: p.price,
+                price: currentPrice(p.price),
                 priceCurrency: 'MAD',
                 url: `${site}/collection/${p.slug}`,
               },

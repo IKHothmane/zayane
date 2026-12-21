@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { ShoppingBag } from 'lucide-react'
-import { formatPrice } from '@/lib/catalogue'
+import PromoPrice from '@/components/ui/PromoPrice'
 import QuantityStepper from '@/components/ui/QuantityStepper'
 import { orderNow } from '@/lib/store'
 import styles from './product.module.css'
@@ -30,7 +30,9 @@ export default function ProductPurchase({ slug, price }: { slug: string; price: 
           orderNow(slug, quantity)
         }}
       >
-        <strong className={styles.mobilePrice}>{formatPrice(price * quantity)}</strong>
+        <strong className={styles.mobilePrice}>
+          <PromoPrice price={price} qty={quantity} />
+        </strong>
         <button type="submit" className={styles.buy}>
           <ShoppingBag size={18} aria-hidden />
           Commander

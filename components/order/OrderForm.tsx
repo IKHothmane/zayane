@@ -2,7 +2,9 @@
 import Image from 'next/image'
 import { useState } from 'react'
 import { Truck } from 'lucide-react'
-import { formatPrice, products } from '@/lib/catalogue'
+import { products } from '@/lib/catalogue'
+import PromoPrice, { PromoAmount } from '@/components/ui/PromoPrice'
+import { discounted } from '@/lib/promo'
 import { addressChars, limits, minimums, nameChars, phonePattern } from '@/lib/order-limits'
 import QuantityStepper from '../ui/QuantityStepper'
 import { clearCart, setQuantity, useCart } from '@/lib/store'
@@ -27,6 +29,8 @@ export default function OrderForm() {
   const done = orderId !== ''
   const items = products.filter((p) => cart[p.slug])
   const total = items.reduce((s, p) => s + p.price * cart[p.slug], 0)
+  // Total pendant l’offre (lib/promo.ts) : le serveur recalcule le même montant à la commande.
+  const saleTotal = items.reduce((s, p) => s + discounted(p.price) * cart[p.slug], 0)
 
   if (done)
     return (
@@ -125,7 +129,9 @@ export default function OrderForm() {
                     className="aspect-[4/3] w-full object-contain"
                   />
                   <span className="mt-1 text-sm leading-tight font-semibold">{p.model}</span>
-                  <span className="text-base font-[650]">{formatPrice(p.price)}</span>
+                  <span className="text-base font-[650]">
+                    <PromoPrice price={p.price} />
+                  </span>
                 </label>
                 {qty > 0 && (
                   <div className="order-qty">
@@ -186,7 +192,7 @@ export default function OrderForm() {
         <p className="flex items-baseline justify-between gap-3">
           <span className="text-sm">Total, livraison gratuite</span>
           <strong key={total} className="order-amount text-[1.75rem] leading-tight font-[650]">
-            {formatPrice(total)}
+            <PromoAmount regular={total} sale={saleTotal} />
           </strong>
         </p>
         <button

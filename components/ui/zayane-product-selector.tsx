@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ShoppingBag } from 'lucide-react'
 import { useAutoplay } from '@/hooks/use-autoplay'
 import { useHeroAnimation } from '@/hooks/use-hero-animation'
-import { formatPrice } from '@/lib/catalogue'
+import PromoPrice from '@/components/ui/PromoPrice'
 import { orderNow } from '@/lib/store'
 
 const frames = {
@@ -234,7 +234,7 @@ export default function ZayaneProductSelector({
               <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                 <p className="font-serif text-2xl">{p.model}</p>
                 <p className="text-[1.75rem] leading-tight font-[650] text-[#C5A36A]">
-                  {formatPrice(p.price)}
+                  <PromoPrice price={p.price} />
                 </p>
               </div>
               <p className="mt-1 text-sm">{p.name}</p>

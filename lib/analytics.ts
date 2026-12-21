@@ -1,5 +1,6 @@
 'use client'
 import { products } from './catalogue'
+import { currentPrice } from './promo'
 
 import { gaId, metaPixelId } from './ga'
 
@@ -50,13 +51,13 @@ export function gaItems(cart: Record<string, number>) {
       item_name: p.model,
       item_brand: 'ZAYANE',
       item_category: 'Sacs de voyage',
-      price: p.price,
+      price: currentPrice(p.price),
       quantity: cart[p.slug],
     }))
 }
 
 export function gaValue(cart: Record<string, number>) {
-  return products.reduce((sum, p) => sum + p.price * (cart[p.slug] || 0), 0)
+  return products.reduce((sum, p) => sum + currentPrice(p.price) * (cart[p.slug] || 0), 0)
 }
 
 /** Événement e-commerce complet (valeur en MAD + articles). */

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { image } from '@/lib/images'
-import { formatPrice, products } from '@/lib/catalogue'
+import { products } from '@/lib/catalogue'
+import PromoPrice from '@/components/ui/PromoPrice'
 import { OrderButton } from '../ui/CartButtons'
 import Photo from '../ui/Photo'
 import QuickView from '../ui/QuickView'
@@ -54,8 +55,10 @@ export default function FeaturedCollection() {
                         </h3>
                       </div>
                       <strong>
-                        <Link href={href} aria-label={`${product.model}, ${formatPrice(product.price)} : voir le produit`}>
-                          {formatPrice(product.price)}
+                        <Link href={href}>
+                          <span className="sr-only">{product.model}, </span>
+                          <PromoPrice price={product.price} />
+                          <span className="sr-only"> : voir le produit</span>
                         </Link>
                       </strong>
                     </div>

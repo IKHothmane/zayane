@@ -1,5 +1,6 @@
 import { after } from 'next/server'
 import { products } from '@/lib/catalogue'
+import { currentPrice } from '@/lib/promo'
 import { sendOrderEmail } from '@/lib/mail'
 import { sendOrderPush } from '@/lib/push'
 import { sendOrderWhatsApp } from '@/lib/whatsapp'
@@ -75,12 +76,14 @@ export async function POST(req: Request) {
     if (!Array.isArray(b.items) || b.items.length < 1 || b.items.length > products.length)
       return Response.json({ error: 'Panier invalide' }, { status: 400 })
     const seen = new Set()
+    // Prix de l’offre en cours (lib/promo.ts), fixé une fois pour toute la commande.
+    const now = Date.now()
     const items = b.items.map((i: { slug: string; qty: number }) => {
       const p = products.find((p) => p.slug === i?.slug)
       if (!p || !Number.isInteger(i.qty) || i.qty < 1 || i.qty > 10 || seen.has(i.slug))
         throw new Error('INVALID')
       seen.add(i.slug)
-      return { produit: p.model, qty: i.qty, prix: p.price }
+      return { produit: p.model, qty: i.qty, prix: currentPrice(p.price, now) }
     })
     const total = items.reduce(
       (s: number, i: { qty: number; prix: number }) => s + i.qty * i.prix,

@@ -1,9 +1,12 @@
+import Reviews from '@/components/home/Reviews'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import JsonLd from '@/components/JsonLd'
 import { formatPrice, products, type Product } from '@/lib/catalogue'
+import PromoPrice from '@/components/ui/PromoPrice'
+import { discounted, isPromoActive, promo } from '@/lib/promo'
 import { business } from '@/lib/config'
 import { photoPath, productOffer, productPath } from '@/lib/merchant'
 import { breadcrumb, pageMetadata, site } from '@/lib/seo'
@@ -28,7 +31,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) return { title: 'Produit introuvable', robots: { index: false } }
 
   const title = product.seoTitle
-  const description = `${product.seoDescription} ${formatPrice(product.price)}, livraison gratuite au Maroc.`
+  // Texte figé au build : redéployer après la fin de l’offre pour retirer la mention de l’offre.
+  const price = isPromoActive()
+    ? `${formatPrice(discounted(product.price))} au lieu de ${formatPrice(product.price)} ${promo.until}`
+    : formatPrice(product.price)
+  const description = `${product.seoDescription} ${price}, livraison gratuite au Maroc.`
   const metadata = pageMetadata(title, description, productPath(slug))
   const photo = photoPath(product.photo)
   return {
@@ -86,6 +93,7 @@ export default async function Page({ params }: Props) {
           <ProductGallery key={slug} photos={photos} />
           <ProductSummary product={product} />
         </div>
+        {process.env.NODE_ENV === 'development' && <Reviews />}
         <ProductDetails product={product} />
         {guides.length > 0 && (
           <section className={styles.reveal} aria-labelledby="product-guides">
@@ -120,7 +128,9 @@ export default async function Page({ params }: Props) {
                     />
                   </div>
                   <h3>{item.model}</h3>
-                  <p>{formatPrice(item.price)}</p>
+                  <p>
+                    <PromoPrice price={item.price} />
+                  </p>
                 </Link>
               ))}
           </div>

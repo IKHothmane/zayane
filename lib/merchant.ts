@@ -1,6 +1,7 @@
 import { brand, site } from './seo'
 import { business, type ProductCommerce } from './config'
 import { formatPrice, type Product } from './catalogue'
+import { currentPrice, isPromoActive, promo } from './promo'
 
 const schema = 'https://schema.org/'
 const availability = {
@@ -102,11 +103,23 @@ export function productOffer(product: Product) {
     maxValue: range.max,
     unitCode: 'DAY',
   })
+  // Pendant l’offre : prix réduit + prix normal barré (StrikethroughPrice) et date de fin pour Google.
+  const promoOn = isPromoActive()
+  const price = currentPrice(product.price)
   return {
     '@type': 'Offer',
     url: site + productPath(product.slug),
-    price: product.price,
+    price,
     priceCurrency: business.currency,
+    priceValidUntil: promoOn ? promo.lastDay : undefined,
+    priceSpecification: promoOn
+      ? {
+          '@type': 'UnitPriceSpecification',
+          priceType: schema + 'StrikethroughPrice',
+          price: product.price,
+          priceCurrency: business.currency,
+        }
+      : undefined,
     availability: commerce ? schema + availability[commerce.availability][0] : undefined,
     availabilityStarts: commerce?.availabilityDate,
     itemCondition: commerce ? schema + condition[commerce.condition][0] : undefined,
@@ -125,7 +138,7 @@ export function productOffer(product: Product) {
           },
           shippingRate: {
             '@type': 'MonetaryAmount',
-            value: shippingPrice(rate.price, product.price),
+            value: shippingPrice(rate.price, price),
             currency: business.currency,
           },
           deliveryTime:

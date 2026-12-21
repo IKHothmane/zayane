@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { formatPrice, products } from '@/lib/catalogue'
+import { products } from '@/lib/catalogue'
+import PromoPrice from '@/components/ui/PromoPrice'
 import Section from '../ui/Section'
 
 // Conseil de choix propre à ce tableau : une phrase par modèle, qui le distingue des autres.
@@ -47,7 +48,9 @@ export default function BrandBenefits() {
                 <span className="block pb-2 text-xs font-normal opacity-70">{p.name}</span>
               </th>
               <td className="py-2 pr-2">{advice[p.slug] ?? p.usage}</td>
-              <td className="whitespace-nowrap">{formatPrice(p.price)}</td>
+              <td className="whitespace-nowrap">
+                <PromoPrice price={p.price} />
+              </td>
             </tr>
           ))}
         </tbody>

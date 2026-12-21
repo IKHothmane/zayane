@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { formatPrice, type Product } from '@/lib/catalogue'
+import { type Product } from '@/lib/catalogue'
+import PromoPrice from '@/components/ui/PromoPrice'
 import { image } from '@/lib/images'
 import { OrderButton } from '../ui/CartButtons'
 import Photo from '../ui/Photo'
@@ -39,7 +40,9 @@ export default function ProductCard({ product }: { product: Product }) {
           {product.name}
         </Link>
       </h3>
-      <p>{formatPrice(product.price)}</p>
+      <p>
+        <PromoPrice price={product.price} />
+      </p>
       <p className="mt-1 text-sm text-ink/70">{product.description}</p>
       <p className="mt-1 mb-3 text-sm text-ink/70">Couleur : {product.color}</p>
       <div className="mt-auto">

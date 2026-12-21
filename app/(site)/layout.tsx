@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import Script from 'next/script'
 import { Cormorant_Garamond, Inter } from 'next/font/google'
 import AnnouncementBar from '@/components/home/AnnouncementBar'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
@@ -13,6 +14,7 @@ import { organization } from '@/lib/merchant'
 import PwaRegister from '@/components/ui/PwaRegister'
 import GoogleAnalytics from '@/components/analytics/GoogleAnalytics'
 import { gaBootstrap } from '@/lib/ga'
+import { promoScript } from '@/lib/promo'
 import '../globals.css'
 
 const serif = Cormorant_Garamond({
@@ -51,7 +53,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       suppressHydrationWarning
     >
       <body className="font-sans antialiased">
-        {gaBootstrap && <script dangerouslySetInnerHTML={{ __html: gaBootstrap }} />}
+        {/* Avant tout affichage : choisit le prix de l’offre ou le prix normal (lib/promo.ts). */}
+        <Script id="promo-bootstrap" strategy="beforeInteractive">
+          {promoScript}
+        </Script>
+        {gaBootstrap && (
+          <Script id="ga-bootstrap" strategy="beforeInteractive">
+            {gaBootstrap}
+          </Script>
+        )}
         <ZayaneSplashScreen />
         <a href="#contenu" className="btn sr-only focus:not-sr-only focus:!absolute focus:z-50">
           Aller au contenu

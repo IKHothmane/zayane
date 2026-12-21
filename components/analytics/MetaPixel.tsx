@@ -1,5 +1,7 @@
 'use client'
 import Script from 'next/script'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef } from 'react'
 import { metaPixelId } from '@/lib/ga'
 
 /**
@@ -8,6 +10,21 @@ import { metaPixelId } from '@/lib/ga'
  * enverrait un évènement sans consentement.
  */
 export default function MetaPixel({ granted }: { granted: boolean }) {
+  const pathname = usePathname()
+  const lastPath = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (!metaPixelId || !granted) return
+    // Le script d'initialisation envoie déjà la première vue.
+    if (lastPath.current === null) {
+      lastPath.current = pathname
+      return
+    }
+    if (lastPath.current === pathname) return
+    lastPath.current = pathname
+    window.fbq?.('track', 'PageView')
+  }, [pathname, granted])
+
   if (!metaPixelId || !granted) return null
   return (
     <Script id="meta-pixel" strategy="afterInteractive">{`

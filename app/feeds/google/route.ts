@@ -2,6 +2,10 @@ import { products } from '@/lib/catalogue'
 import { business } from '@/lib/config'
 import { photoPath, productPath, shippingPrice } from '@/lib/merchant'
 import { brand, site } from '@/lib/seo'
+import { currentPrice, discounted, isPromoPending, promoFeedDates } from '@/lib/promo'
+
+// Calculé à chaque lecture : le prix de l’offre (lib/promo.ts) disparaît seul après sa date de fin.
+export const dynamic = 'force-dynamic'
 
 const entities: Record<string, string> = {
   '&': '&amp;',
@@ -16,6 +20,7 @@ const tag = (name: string, value: string | undefined) =>
 const money = (amount: number) => `${amount.toFixed(2)} ${business.currency}`
 
 export function GET() {
+  const promoPending = isPromoPending()
   const items = products.flatMap((product) => {
     const details = business.commerce[product.slug]
     if (
@@ -28,7 +33,7 @@ export function GET() {
       (rate) => `<g:shipping>
 ${tag('g:country', business.country)}
 ${tag('g:region', rate.region)}
-${tag('g:price', money(shippingPrice(rate.price, product.price)))}
+${tag('g:price', money(shippingPrice(rate.price, currentPrice(product.price))))}
 </g:shipping>`,
     )
     return [
@@ -40,6 +45,8 @@ ${tag('g:link', site + productPath(product.slug))}
 ${tag('g:image_link', site + photoPath(product.photo))}
 ${product.gallery.map(({ file }) => tag('g:additional_image_link', site + photoPath(file))).join('\n')}
 ${tag('g:price', money(product.price))}
+${tag('g:sale_price', promoPending ? money(discounted(product.price)) : undefined)}
+${tag('g:sale_price_effective_date', promoPending ? promoFeedDates : undefined)}
 ${tag('g:availability', details.availability)}
 ${tag('g:availability_date', details.availabilityDate)}
 ${tag('g:condition', details.condition)}

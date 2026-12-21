@@ -667,3 +667,9 @@ html[data-splash] body {
     transform: scaleX(0);
   }
 }
+
+/* Offre temporaire (lib/promo.ts) : <html data-promo> est posé par le navigateur pendant l’offre. */
+html:not([data-promo]) .promo-on,
+html[data-promo] .promo-off {
+  display: none !important;
+}

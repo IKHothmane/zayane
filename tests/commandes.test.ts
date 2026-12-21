@@ -2,6 +2,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { POST } from '@/app/api/commandes/route'
 import { products, formatPrice } from '@/lib/catalogue'
+import { currentPrice, discounted, isPromoActive, promoFeedDates } from '@/lib/promo'
 import { sendOrder } from '@/lib/sheet'
 import { sendOrderEmail } from '@/lib/mail'
 import { sendOrderPush } from '@/lib/push'
@@ -39,7 +40,7 @@ test('recalcule les prix et transmet uniquement la commande validée', async () 
     { ...item, price: 1 },
     { slug: products[1].slug, qty: 1 },
   ]
-  const total = products[0].price * 2 + products[1].price
+  const total = currentPrice(products[0].price) * 2 + currentPrice(products[1].price)
   const response = await submit({ ...valid, items, total: 1 })
   expect(response.status).toBe(201)
   const result = await response.json()
@@ -50,7 +51,7 @@ test('recalcule les prix et transmet uniquement la commande validée', async () 
     ...result,
     items: items.map(({ qty }, i) => ({
       produit: products[i].model,
-      prix: products[i].price,
+      prix: currentPrice(products[i].price),
       qty,
     })),
   }
@@ -100,4 +101,15 @@ test('catalogue complet et prix avec une seule devise', () => {
     for (const photo of [p.photo, ...p.gallery.map((g) => g.file)])
       expect(existsSync('public/images/produits/' + photo), photo).toBe(true)
   }
+})
+
+test('offre -10 % : prix arrondi au dirham et fin le 31 décembre à minuit (heure du Maroc)', () => {
+  expect(discounted(880)).toBe(792)
+  expect(discounted(899)).toBe(809)
+  expect(discounted(1230)).toBe(1107)
+  expect(isPromoActive(Date.parse('2026-12-31T23:59:59+01:00'))).toBe(true)
+  expect(isPromoActive(Date.parse('2027-01-01T00:00:00+01:00'))).toBe(false)
+  expect(currentPrice(880, Date.parse('2027-01-01T00:00:00+01:00'))).toBe(880)
+  expect(currentPrice(880, Date.parse('2026-12-25T12:00:00+01:00'))).toBe(792)
+  expect(promoFeedDates).toBe('2026-12-21T00:00+0100/2027-01-01T00:00+0100')
 })

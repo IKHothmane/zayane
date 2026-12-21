@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Fragment, type ReactNode } from 'react'
-import { formatPrice, products } from '@/lib/catalogue'
+import { products } from '@/lib/catalogue'
+import PromoPrice from '@/components/ui/PromoPrice'
 import type { Article, Block } from '@/lib/journal'
 import Photo from './Photo'
 
@@ -44,7 +45,9 @@ function ProductLinks({ slugs }: { slugs: string[] }) {
               sizes="(min-width: 768px) 24rem, 50vw"
             />
             <span className="mt-2 block font-serif text-xl">{p.model}</span>
-            <span className="block text-sm">{formatPrice(p.price)}</span>
+            <span className="block text-sm">
+              <PromoPrice price={p.price} />
+            </span>
             <span className="mt-1 block text-sm underline underline-offset-4">Voir le sac</span>
           </Link>
         </li>

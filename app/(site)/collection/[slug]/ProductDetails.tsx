@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Truck, PackageCheck } from 'lucide-react'
-import { formatPrice, type Product } from '@/lib/catalogue'
+import type { Product } from '@/lib/catalogue'
+import PromoPrice from '@/components/ui/PromoPrice'
 import { business, whatsappUrl } from '@/lib/config'
 import { delivery, payment, returns } from '@/lib/faq'
 import { availabilityLabel, conditionLabel, returnPath } from '@/lib/merchant'
@@ -16,7 +17,10 @@ export function ProductSummary({ product }: { product: Product }) {
         {product.model}
         <span className={styles.productSubtitle}>{product.seoTitle}</span>
       </h1>
-      <p className={styles.price}>{formatPrice(product.price)}</p>
+      <p className={`${styles.price} flex flex-wrap items-center gap-x-3 gap-y-1`}>
+        <PromoPrice price={product.price} badge />
+        <small className="whitespace-nowrap">Livraison gratuite</small>
+      </p>
       <p>{product.description}</p>
       {commerce && (
         <p>
@@ -132,7 +136,8 @@ export default function ProductDetails({ product }: { product: Product }) {
         <details>
           <summary>Combien coûte le {product.model} ?</summary>
           <p>
-            Le {product.model} coûte {formatPrice(product.price)}, livraison gratuite au Maroc.
+            Le {product.model} coûte <PromoPrice price={product.price} text />, livraison gratuite
+            au Maroc.
           </p>
         </details>
       </div>
