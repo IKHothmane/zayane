@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
-import { ShoppingBag } from 'lucide-react'
-import { useRef } from 'react'
+import { Download, ShoppingBag } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { openOrder, useCart } from '@/lib/store'
 import Icon from './Icon'
 
@@ -27,6 +27,74 @@ export function CartLink() {
         </span>
       )}
     </Link>
+  )
+}
+
+type InstallPrompt = Event & {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
+
+function InstallApp() {
+  const pending = useRef<InstallPrompt | null>(null)
+  const [installed, setInstalled] = useState(false)
+  const [help, setHelp] = useState('')
+  useEffect(() => {
+    const standalone = window.matchMedia('(display-mode: standalone)')
+    function complete() {
+      pending.current = null
+      setInstalled(true)
+    }
+    function capture(event: Event) {
+      event.preventDefault()
+      pending.current = event as InstallPrompt
+      setHelp('')
+    }
+    if (standalone.matches || (navigator as Navigator & { standalone?: boolean }).standalone)
+      complete()
+    window.addEventListener('beforeinstallprompt', capture)
+    window.addEventListener('appinstalled', complete)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', capture)
+      window.removeEventListener('appinstalled', complete)
+    }
+  }, [])
+  async function install() {
+    const event = pending.current
+    if (event) {
+      pending.current = null
+      try {
+        await event.prompt()
+        const choice = await event.userChoice
+        if (choice.outcome === 'accepted') return
+      } catch {
+        // Le navigateur peut retirer la demande avant le clic.
+      }
+    }
+    const apple =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    setHelp(
+      apple
+        ? 'Dans Safari, touchez Partager, puis « Sur l’écran d’accueil » et « Ajouter ».'
+        : 'Ouvrez le menu de votre navigateur, puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+    )
+  }
+  if (installed) return null
+  return (
+    <div className="mt-6">
+      <button
+        type="button"
+        onClick={install}
+        className="btn order-edit-cart w-full gap-2 rounded-md text-sm"
+      >
+        <Download size={18} aria-hidden="true" />
+        Télécharger l’application
+      </button>
+      <p className="mt-3 text-sm leading-relaxed" role="status">
+        {help}
+      </p>
+    </div>
   )
 }
 
@@ -69,6 +137,7 @@ export function MobileMenu({ links }: { links: [string, string][] }) {
             </Link>
           ))}
         </nav>
+        <InstallApp />
       </dialog>
     </div>
   )
