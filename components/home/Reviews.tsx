@@ -4,7 +4,6 @@ import Section from '../ui/Section'
 export default async function Reviews() {
   const reviews = await getReviews()
   if (!reviews.length) {
-    if (process.env.NODE_ENV !== 'development') return null
     const examples = [
       {
         author: 'Salma — Casablanca',
@@ -25,6 +24,7 @@ export default async function Reviews() {
     ]
     return (
       <div className="wrap py-16 md:py-24">
+        <h2 className="mb-6 text-2xl">Avis fictifs</h2>
         <ul className="grid gap-8 md:grid-cols-2">
           {examples.map(({ author, text }) => (
             <li

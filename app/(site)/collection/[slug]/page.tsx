@@ -93,7 +93,7 @@ export default async function Page({ params }: Props) {
           <ProductGallery key={slug} photos={photos} />
           <ProductSummary product={product} />
         </div>
-        {process.env.NODE_ENV === 'development' && <Reviews />}
+        <Reviews />
         <ProductDetails product={product} />
         {guides.length > 0 && (
           <section className={styles.reveal} aria-labelledby="product-guides">
