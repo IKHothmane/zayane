@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { Download, ShoppingBag } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { openOrder, useCart } from '@/lib/store'
 import Icon from './Icon'
 
@@ -35,7 +35,9 @@ type InstallPrompt = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
-function InstallApp() {
+const InstallContext = createContext({ installed: false, help: '', install: async () => {} })
+export const useInstall = () => useContext(InstallContext)
+export function InstallProvider({ children }: { children: React.ReactNode }) {
   const pending = useRef<InstallPrompt | null>(null)
   const [installed, setInstalled] = useState(false)
   const [help, setHelp] = useState('')
@@ -80,18 +82,26 @@ function InstallApp() {
         : 'Ouvrez le menu de votre navigateur, puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
     )
   }
+  return (
+    <InstallContext.Provider value={{ installed, help, install }}>
+      {children}
+    </InstallContext.Provider>
+  )
+}
+function InstallApp() {
+  const { installed, help, install } = useInstall()
   if (installed) return null
   return (
-    <div className="mt-6">
+    <div className="mt-4">
       <button
         type="button"
         onClick={install}
-        className="btn order-edit-cart w-full gap-2 rounded-md text-sm"
+        className="btn order-edit-cart w-full gap-2 rounded-md px-2 text-sm"
       >
         <Download size={18} aria-hidden="true" />
         Télécharger l’application
       </button>
-      <p className="mt-3 text-sm leading-relaxed" role="status">
+      <p className="mt-3 text-sm leading-relaxed empty:hidden" role="status">
         {help}
       </p>
     </div>
@@ -108,12 +118,35 @@ export function MobileMenu({ links }: { links: [string, string][] }) {
         className="icon-btn"
         aria-label="Ouvrir le menu"
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          dialog.current?.showModal()
+          if (
+            !window.isSecureContext ||
+            !('Notification' in window) ||
+            Notification.permission !== 'default' ||
+            typeof Notification.requestPermission !== 'function'
+          )
+            return
+          try {
+            const key = 'zayane-notice-requested'
+            if (localStorage.getItem(key)) return
+            localStorage.setItem(key, '1')
+            void Notification.requestPermission()
+              .then((permission) => {
+                if (permission === 'granted')
+                  window.dispatchEvent(new Event('zayane-notifications-enabled'))
+              })
+              .catch(() => {})
+          } catch {}
+        }}
       >
         <Icon name="menu" />
       </button>
       <dialog
         ref={dialog}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) close()
+        }}
         aria-label="Menu"
         className="drawer bg-ivory text-ink backdrop:bg-black/60"
       >
@@ -125,13 +158,13 @@ export function MobileMenu({ links }: { links: [string, string][] }) {
         >
           <Icon name="close" />
         </button>
-        <nav aria-label="Navigation mobile" className="mt-4 grid">
+        <nav aria-label="Navigation mobile" className="grid">
           {links.map(([href, label]) => (
             <Link
               key={href}
               href={href}
               onClick={close}
-              className="flex min-h-12 items-center border-b border-ink/15 font-serif text-2xl"
+              className="flex min-h-11 items-center border-b border-ink/15 font-serif text-xl"
             >
               {label}
             </Link>

@@ -136,6 +136,11 @@ function doGet(e) {
       })
     if (p.secret !== SECRET)
       return json_({ ok: false, error: 'la clé du script est différente du mot de passe du site' })
+    if (p.action === 'siteNotice') {
+      const saved = PropertiesService.getScriptProperties().getProperty('SITE_NOTICE')
+      const notice = saved ? JSON.parse(saved) : null
+      return json_({ ok: true, notice: notice && notice.expires > Date.now() ? notice : null })
+    }
     if (p.action === 'subs')
       return json_({ ok: true, subscriptions: subsRows_(subsSheet_()).map((r) => JSON.parse(r[1])) })
     if (p.action !== 'list') return json_({ ok: true })
@@ -168,6 +173,21 @@ function doPost(e) {
       return json_({ ok: false, error: 'SECRET non défini dans le script' })
     if (d.secret !== SECRET)
       return json_({ ok: false, error: 'la clé du script est différente du mot de passe du site' })
+    if (d.action === 'siteNotice') {
+      const props = PropertiesService.getScriptProperties()
+      if (d.notice === null) props.deleteProperty('SITE_NOTICE')
+      else {
+        const notice = d.notice
+        if (!notice || typeof notice.id !== 'string' || !notice.id ||
+            typeof notice.message !== 'string' || !notice.message.trim() || notice.message.length > 160 ||
+            typeof notice.slug !== 'string' ||
+            !Number.isSafeInteger(notice.expires) || notice.expires <= Date.now()) {
+          return json_({ ok: false, error: 'Notification invalide ou expir?e.' })
+        }
+        props.setProperty('SITE_NOTICE', JSON.stringify(notice))
+      }
+      return json_({ ok: true, notice: d.notice })
+    }
     if (d.action === 'subscribe') {
       saveSubscription_(d.subscription.endpoint, d.subscription)
       return json_({ ok: true })

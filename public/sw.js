@@ -63,3 +63,15 @@ self.addEventListener('fetch', (event) => {
     )
   }
 })
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const slug = event.notification.data?.slug
+  const path =
+    slug === 'install'
+      ? '/'
+      : typeof slug === 'string' && /^[a-z0-9-]+$/.test(slug)
+        ? '/collection/' + slug
+        : '/#collection'
+  event.waitUntil(self.clients.openWindow(path))
+})

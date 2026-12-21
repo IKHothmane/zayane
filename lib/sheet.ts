@@ -82,3 +82,21 @@ export async function listSubscriptions(): Promise<PushDevice[]> {
   if (!j.subscriptions) throw new Error('script Google à mettre à jour (nouvelle version)')
   return j.subscriptions
 }
+
+export async function readSiteNotice() {
+  if (!sheetConfigured() || !secret()) throw Error('Configuration absente')
+  const res = await fetch(url() + '?action=siteNotice&secret=' + encodeURIComponent(secret()), {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(6000),
+  })
+  const data = await res.json()
+  if (!res.ok || !data?.ok || !('notice' in data)) throw Error('Script incompatible')
+  return data.notice as unknown
+}
+
+export async function writeSiteNotice(notice: import('./site-notice').Notice | null) {
+  // Vérifier la version avant le POST pour éviter que l’ancien script crée une commande.
+  await readSiteNotice()
+  const response = await call({ action: 'siteNotice', secret: secret(), notice })
+  if (!('notice' in response)) throw Error('Script incompatible')
+}

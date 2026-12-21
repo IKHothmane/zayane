@@ -1,3 +1,4 @@
+import SiteNotifications from './SiteNotifications'
 import Link from 'next/link'
 import { STATUSES, adminConfigured, isAdmin, statusOf } from '@/lib/admin'
 import { listOrders, sheetConfigured, type SheetOrder } from '@/lib/sheet'
@@ -94,6 +95,7 @@ export default async function Admin() {
       </div>
 
       <PushToggle publicKey={pushPublicKey()} />
+      <SiteNotifications />
 
       {problem && (
         <p role="alert" className="mt-4 rounded-md bg-red-100 p-3 text-sm text-red-900">

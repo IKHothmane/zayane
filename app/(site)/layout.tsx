@@ -1,3 +1,5 @@
+import { InstallProvider } from '@/components/ui/HeaderClient'
+import SiteNotice from '@/components/ui/SiteNotice'
 import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import { Cormorant_Garamond, Inter } from 'next/font/google'
@@ -68,7 +70,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </a>
         <JsonLd data={{ ...organization(), description }} />
         <AnnouncementBar />
-        <Header />
+        <InstallProvider>
+          <SiteNotice />
+          <Header />
+        </InstallProvider>
         <main id="contenu">{children}</main>
         <Footer />
         {whatsapp && <WhatsAppButton url={whatsapp} />}
