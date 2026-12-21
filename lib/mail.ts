@@ -86,3 +86,26 @@ export async function sendOrderEmail(order: MailOrder) {
     }),
   )
 }
+
+export async function sendReviewEmail(review: Omit<import('./reviews').Review, 'id'>) {
+  const key = getEnv('RESEND_API_KEY')
+  if (!key) return false
+  const to = (getEnv('ORDER_EMAILS') || DEFAULT_RECIPIENTS.join(','))
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  const from = getEnv('MAIL_FROM') || 'ZAYANE Commandes <commandes@zayane.ma>'
+  const subject = 'Avis à modérer — ' + review.product
+  const text = [review.product, review.rating + '/5', review.author, '', review.text].join('\n')
+  const results = await Promise.allSettled(
+    to.map((address) =>
+      fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to: [address], subject, text }),
+        signal: AbortSignal.timeout(8000),
+      }),
+    ),
+  )
+  return results.some((r) => r.status === 'fulfilled' && r.value.ok)
+}

@@ -1,3 +1,4 @@
+import ReviewForm from '@/components/home/ReviewForm'
 import type { Metadata } from 'next'
 import BrandBenefits from '@/components/home/BrandBenefits'
 import BrandStory from '@/components/home/BrandStory'
@@ -47,6 +48,7 @@ export default function Home() {
           <BrandBenefits />
         </div>
         <Reviews />
+        <ReviewForm />
         <Journal />
         <div className={styles.story}>
           <FAQ />

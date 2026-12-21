@@ -1,3 +1,4 @@
+import ReviewForm from '@/components/home/ReviewForm'
 import Reviews from '@/components/home/Reviews'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -94,6 +95,7 @@ export default async function Page({ params }: Props) {
           <ProductSummary product={product} />
         </div>
         <Reviews />
+        <ReviewForm slug={slug} />
         <ProductDetails product={product} />
         {guides.length > 0 && (
           <section className={styles.reveal} aria-labelledby="product-guides">
