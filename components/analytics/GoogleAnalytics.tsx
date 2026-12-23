@@ -1,7 +1,7 @@
 'use client'
 import Script from 'next/script'
 import Link from 'next/link'
-import { useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import MetaPixel from './MetaPixel'
 import Clarity from './Clarity'
 import { CONSENT, CONSENT_EVENT as EVENT, clarityId, gaId, metaPixelId } from '@/lib/ga'
@@ -25,13 +25,6 @@ export default function GoogleAnalytics() {
 
   if (!gaId && !metaPixelId && !clarityId) return null
 
-  const names = [
-    gaId && 'Google Analytics',
-    metaPixelId && 'le pixel Meta (Facebook, Instagram)',
-    clarityId && 'Microsoft Clarity (clics, défilement et enregistrement de la navigation)',
-  ].filter((name) => typeof name === 'string' && name !== '')
-  const tools = new Intl.ListFormat('fr').format(names as string[])
-
   const decide = (value: 'granted' | 'denied') => {
     try {
       localStorage.setItem(CONSENT, value)
@@ -52,30 +45,73 @@ export default function GoogleAnalytics() {
       )}
       <MetaPixel granted={choice === 'granted'} />
       <Clarity granted={choice === 'granted'} />
-      {choice === null && (
-        <div
-          role="dialog"
-          data-cookie-consent=""
-          aria-label="Mesure d’audience"
-          className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-md border border-ink/20 bg-ivory p-4 text-sm shadow-lg sm:inset-x-6"
-        >
-          <p>
-            Nous mesurons l’audience du site avec {tools} pour l’améliorer et mesurer nos
-            publicités. Acceptez-vous les cookies de mesure ?{' '}
-            <Link href="/confidentialite" className="underline">
-              En savoir plus
-            </Link>
-          </p>
-          <div className="mt-3 flex justify-end gap-2">
-            <button type="button" className="btn rounded-md" onClick={() => decide('denied')}>
-              Refuser
-            </button>
-            <button type="button" className="btn rounded-md" onClick={() => decide('granted')}>
-              Accepter
-            </button>
-          </div>
-        </div>
-      )}
+      {choice === null && <ConsentBar onDecide={decide} />}
     </>
+  )
+}
+
+/**
+ * Fine barre en bas de l'écran, sur une ligne : le site reste utilisable sans y répondre. Sur les fiches
+ * produits (mobile), elle se pose juste au-dessus de la barre « Commander », sans jamais la couvrir ;
+ * le bouton WhatsApp remonte de sa hauteur. Les outils (dont l'enregistrement de navigation Clarity)
+ * sont détaillés sur la page confidentialité.
+ */
+function ConsentBar({ onDecide }: { onDecide: (value: 'granted' | 'denied') => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const bar = ref.current
+    if (!bar) return
+    const root = document.documentElement
+    const place = () => {
+      const order = document.getElementById('product-order')
+      const fixed = order && getComputedStyle(order).position === 'fixed'
+      bar.style.bottom = fixed ? `${order.offsetHeight}px` : ''
+      root.style.setProperty('--consent-h', `${bar.offsetHeight}px`)
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(bar)
+    const order = document.getElementById('product-order')
+    if (order) observer.observe(order)
+    window.addEventListener('resize', place)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', place)
+      root.style.removeProperty('--consent-h')
+    }
+  }, [])
+
+  return (
+    <div
+      ref={ref}
+      role="region"
+      data-cookie-consent=""
+      aria-label="Mesure d’audience"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-ink/15 bg-ivory/95 px-3 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] text-xs shadow-[0_-4px_14px_#4b29181a] backdrop-blur"
+    >
+      <div className="mx-auto flex max-w-5xl items-center gap-x-3 gap-y-1">
+        <p className="min-w-0 flex-1 leading-snug">
+          On mesure l’audience pour améliorer le site.{' '}
+          <Link href="/confidentialite" className="whitespace-nowrap underline">
+            En savoir plus
+          </Link>
+        </p>
+        <button
+          type="button"
+          className="shrink-0 rounded-md border border-ink/30 px-3 py-1.5 font-semibold"
+          onClick={() => onDecide('denied')}
+        >
+          Refuser
+        </button>
+        <button
+          type="button"
+          className="shrink-0 rounded-md border border-ink bg-ink px-3 py-1.5 font-semibold text-white"
+          onClick={() => onDecide('granted')}
+        >
+          OK
+        </button>
+      </div>
+    </div>
   )
 }
