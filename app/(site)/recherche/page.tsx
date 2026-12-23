@@ -30,7 +30,7 @@ export default async function Search({
         <button className="btn">Chercher</button>
       </Form>
       <h2 className="sr-only">Résultats</h2>
-      <p role="status">
+      <p role="status" data-clarity-mask="true">
         {results.length} produit(s){query && ` pour « ${query} »`}
       </p>
       <div className="mt-6 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 md:gap-8">

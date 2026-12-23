@@ -57,6 +57,8 @@ const config = {
   env: {
     HOME_IMAGES: homeImages.join(','),
     NEXT_PUBLIC_GA_ID: process.env.NEXT_PUBLIC_GA_ID || 'G-GEMCTHVDTM',
+    // Microsoft Clarity (projet ZAYANE) : identifiant public, comme celui de GA.
+    NEXT_PUBLIC_CLARITY_ID: process.env.NEXT_PUBLIC_CLARITY_ID || 'zxm911km15',
   },
   // Anciennes adresses des fiches (encore indexées par Google avec l'ancien contenu) : redirection 301.
   async redirects() {

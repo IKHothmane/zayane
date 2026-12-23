@@ -11,7 +11,7 @@ export default function Newsletter() {
       <div className="wrap !max-w-2xl">
         <h2 className="text-4xl">La lettre ZAYANE</h2>
         <p className="mt-3">Nos nouveautés et conseils de voyage, par email.</p>
-        <form action={action} className="mt-8 grid gap-4">
+        <form data-clarity-mask="true" action={action} className="mt-8 grid gap-4">
           <label className="grid gap-2">
             Adresse email
             <input

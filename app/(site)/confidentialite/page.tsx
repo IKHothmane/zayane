@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Page from '@/components/ui/Page'
 import { business } from '@/lib/config'
+import { clarityId } from '@/lib/ga'
 import { pageMetadata } from '@/lib/seo'
 
 const title = 'Politique de confidentialité'
@@ -40,6 +41,18 @@ export default function Privacy() {
             fréquentation du site et les commandes (pages vues, produits consultés, demandes de
             commande, sans votre nom ni votre téléphone). Sans votre accord, aucun cookie de mesure
             n’est déposé. Pour changer d’avis, videz les données du site dans votre navigateur.
+          </p>
+        </>
+      )}
+      {clarityId && (
+        <>
+          <h2>Enregistrement de la navigation</h2>
+          <p>
+            Si vous l’acceptez dans la bannière, ZAYANE utilise Microsoft Clarity pour voir comment
+            le site est utilisé : clics, défilement, cartes de chaleur et enregistrements de la
+            navigation. Ce que vous saisissez dans les champs est masqué. Ces données sont traitées
+            par Microsoft, selon sa{' '}
+            <a href="https://privacy.microsoft.com/privacystatement">déclaration de confidentialité</a>.
           </p>
         </>
       )}

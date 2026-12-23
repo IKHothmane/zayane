@@ -4,9 +4,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
 import MetaPixel from './MetaPixel'
-import { CONSENT, CONSENT_EVENT as EVENT, gaId, metaPixelId } from '@/lib/ga'
+import Clarity from './Clarity'
+import { CONSENT, CONSENT_EVENT as EVENT, clarityId, gaId, metaPixelId } from '@/lib/ga'
 
-/** Google Analytics et Meta utilisent le même choix de consentement et se chargent indépendamment. */
+/** Google Analytics, Meta et Clarity utilisent le même choix de consentement et se chargent indépendamment. */
 const subscribe = (callback: () => void) => {
   window.addEventListener(EVENT, callback)
   return () => window.removeEventListener(EVENT, callback)
@@ -26,7 +27,14 @@ export default function GoogleAnalytics() {
   // Pas de bannière sur les fiches produits : rien ne doit gêner la commande.
   const product = usePathname().startsWith('/collection/')
 
-  if (!gaId && !metaPixelId) return null
+  if (!gaId && !metaPixelId && !clarityId) return null
+
+  const names = [
+    gaId && 'Google Analytics',
+    metaPixelId && 'le pixel Meta (Facebook, Instagram)',
+    clarityId && 'Microsoft Clarity (clics, défilement et enregistrement de la navigation)',
+  ].filter((name) => typeof name === 'string' && name !== '')
+  const tools = new Intl.ListFormat('fr').format(names as string[])
 
   const decide = (value: 'granted' | 'denied') => {
     try {
@@ -34,6 +42,7 @@ export default function GoogleAnalytics() {
     } catch {}
     window.gtag?.('consent', 'update', { analytics_storage: value })
     window.fbq?.('consent', value === 'granted' ? 'grant' : 'revoke')
+    window.clarity?.('consentv2', { ad_Storage: 'denied', analytics_Storage: value })
     window.dispatchEvent(new Event(EVENT))
   }
 
@@ -46,6 +55,7 @@ export default function GoogleAnalytics() {
         />
       )}
       <MetaPixel granted={choice === 'granted'} />
+      <Clarity granted={choice === 'granted'} />
       {choice === null && !product && (
         <div
           role="dialog"
@@ -54,13 +64,8 @@ export default function GoogleAnalytics() {
           className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-md border border-ink/20 bg-ivory p-4 text-sm shadow-lg sm:inset-x-6"
         >
           <p>
-            Nous mesurons l’audience du site avec{' '}
-            {gaId && metaPixelId
-              ? 'Google Analytics et le pixel Meta (Facebook, Instagram)'
-              : gaId
-                ? 'Google Analytics'
-                : 'le pixel Meta (Facebook, Instagram)'}{' '}
-            pour l’améliorer et mesurer nos publicités. Acceptez-vous les cookies de mesure ?{' '}
+            Nous mesurons l’audience du site avec {tools} pour l’améliorer et mesurer nos
+            publicités. Acceptez-vous les cookies de mesure ?{' '}
             <Link href="/confidentialite" className="underline">
               En savoir plus
             </Link>

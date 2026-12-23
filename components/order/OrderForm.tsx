@@ -53,7 +53,7 @@ export default function OrderForm({
 
   if (done)
     return (
-      <div className="order-success" role="status">
+      <div className="order-success" role="status" data-clarity-mask="true">
         <span className="order-check" aria-hidden="true">
           <svg viewBox="0 0 52 52" width="56" height="56">
             <circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" strokeWidth="3" />
@@ -149,6 +149,7 @@ export default function OrderForm({
       )}
       <div hidden={choosing}>
         <form
+          data-clarity-mask="true"
           className="grid gap-4"
           onSubmit={async (e) => {
             e.preventDefault()

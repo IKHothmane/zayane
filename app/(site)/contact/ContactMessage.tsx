@@ -6,6 +6,7 @@ import styles from './contact.module.css'
 export default function ContactMessage({ recipient }: { recipient: string }) {
   return (
     <form
+      data-clarity-mask="true"
       className={styles.panel}
       onSubmit={(event) => {
         event.preventDefault()

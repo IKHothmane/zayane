@@ -10,6 +10,7 @@ declare global {
     gtag?: Gtag
     dataLayer?: unknown[]
     fbq?: (...args: unknown[]) => void
+    clarity?: (...args: unknown[]) => void
   }
 }
 

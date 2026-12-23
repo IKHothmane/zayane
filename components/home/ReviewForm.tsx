@@ -26,6 +26,7 @@ export default function ReviewForm({ slug }: { slug?: string }) {
           <p role="status">Merci pour votre avis. Notre équipe le lira avant publication.</p>
         ) : (
           <form
+            data-clarity-mask="true"
             className="grid gap-4"
             onSubmit={async (e) => {
               e.preventDefault()
