@@ -38,6 +38,8 @@ export const business = {
   },
   returns: {
     days: 7,
+    // ZAYANE paie l’envoi du sac renvoyé après une rétractation (confirmé le 23 déc. 2026).
+    fee: 0,
     terms:
       'Vérifiez le sac en présence du livreur avant de payer. S’il ne vous convient pas, rendez-le directement au livreur, sans frais.',
     refundMethod: 'En cas de rétractation, le montant total payé vous est remboursé.',

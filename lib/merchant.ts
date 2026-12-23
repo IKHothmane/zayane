@@ -34,7 +34,9 @@ export function dayText(range: { min: number; max: number }) {
 export function returnFeeText(fee?: number | 'customer') {
   if (fee === undefined) return ''
   if (fee === 'customer') return 'Frais d’expédition du retour à la charge du client.'
-  return fee === 0 ? 'Retour gratuit.' : `Frais de retour : ${formatPrice(fee)}.`
+  return fee === 0
+    ? 'Retour gratuit : ZAYANE paie l’envoi du sac.'
+    : `Frais de retour : ${formatPrice(fee)}.`
 }
 
 function returnPolicy() {
@@ -111,6 +113,8 @@ export function productOffer(product: Product) {
     url: site + productPath(product.slug),
     price,
     priceCurrency: business.currency,
+    // Début et fin du prix réduit.
+    validFrom: promoOn ? promo.startsAt : undefined,
     priceValidUntil: promoOn ? promo.lastDay : undefined,
     priceSpecification: promoOn
       ? {
