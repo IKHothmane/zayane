@@ -1,6 +1,6 @@
 'use client'
 import Image from 'next/image'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Truck } from 'lucide-react'
 import { products } from '@/lib/catalogue'
 import PromoPrice, { PromoAmount } from '@/components/ui/PromoPrice'
@@ -8,7 +8,9 @@ import { discounted } from '@/lib/promo'
 import { addressChars, limits, minimums, nameChars, phonePattern } from '@/lib/order-limits'
 import QuantityStepper from '../ui/QuantityStepper'
 import { clearCart, setQuantity, useCart } from '@/lib/store'
-import { trackCart } from '@/lib/analytics'
+import { metaTracking, trackCart } from '@/lib/analytics'
+import { useAbandonReport } from './useAbandonReport'
+import { emailPattern, merchantId, showGoogleReviewsOptIn } from './googleReviewsOptIn'
 
 const mobileQuery = '(max-width: 639px)'
 function subscribeMobile(update: () => void) {
@@ -51,9 +53,28 @@ export default function OrderForm({
   // Total pendant l’offre (lib/promo.ts) : le serveur recalcule le même montant à la commande.
   const saleTotal = items.reduce((s, p) => s + discounted(p.price) * cart[p.slug], 0)
 
+  const cartItems = useMemo(
+    () => items.map((p) => ({ slug: p.slug, qty: cart[p.slug] })),
+    [items, cart],
+  )
+  const { watchPhone, setSubmitting } = useAbandonReport(cartItems)
+
+  // Avis client Google : proposé après la commande si l'e-mail (facultatif) est donné. Dans la fenêtre
+  // de commande, la proposition de Google serait cachée derrière : elle s'affiche à sa fermeture.
+  const [email, setEmail] = useState('')
+  const successRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!done || !email) return
+    const inDialog = !!successRef.current?.closest('dialog[open]')
+    if (!inDialog) showGoogleReviewsOptIn(orderId, email)
+    return () => {
+      if (inDialog) showGoogleReviewsOptIn(orderId, email)
+    }
+  }, [done, email, orderId])
+
   if (done)
     return (
-      <div className="order-success" role="status" data-clarity-mask="true">
+      <div ref={successRef} className="order-success" role="status" data-clarity-mask="true">
         <span className="order-check" aria-hidden="true">
           <svg viewBox="0 0 52 52" width="56" height="56">
             <circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" strokeWidth="3" />
@@ -154,9 +175,13 @@ export default function OrderForm({
           onSubmit={async (e) => {
             e.preventDefault()
             if (!items.length) return setMessage('Choisissez au moins un sac.')
+            setSubmitting(true)
             setBusy(true)
             setMessage('')
             const data = Object.fromEntries(new FormData(e.currentTarget))
+            // L'e-mail ne sert qu'à l'avis client Google : il n'est pas envoyé avec la commande.
+            const given = String(data.email ?? '').trim()
+            delete data.email
             try {
               const r = await fetch('/api/commandes', {
                 method: 'POST',
@@ -164,10 +189,12 @@ export default function OrderForm({
                 body: JSON.stringify({
                   ...data,
                   items: items.map((p) => ({ slug: p.slug, qty: cart[p.slug] })),
+                  tracking: metaTracking(),
                 }),
               })
               const j = await r.json()
               if (!r.ok) throw new Error(j.error)
+              setEmail(emailPattern.test(given) ? given : '')
               setOrderId(String(j.id))
               // Commande en paiement à la livraison : comptée à l'envoi, avant la confirmation par téléphone.
               trackCart('purchase', Object.fromEntries(items.map((p) => [p.slug, cart[p.slug]])), {
@@ -177,6 +204,8 @@ export default function OrderForm({
               })
               clearCart()
             } catch (e) {
+              // Demande refusée ou erreur réseau : le numéro peut de nouveau être signalé si le visiteur part.
+              setSubmitting(false)
               setMessage(e instanceof Error ? e.message : 'Erreur réseau')
             } finally {
               setBusy(false)
@@ -228,14 +257,37 @@ export default function OrderForm({
                     pattern: phonePattern.source,
                     title: 'Par exemple 0612345678 ou +212612345678',
                     // Seuls les chiffres et le + sont gardés.
+                    'aria-describedby': 'order-phone-note',
                     onInput: (e: React.FormEvent<HTMLInputElement>) => {
                       e.currentTarget.value = e.currentTarget.value.replace(/[^+\d]/g, '')
+                      watchPhone(e.currentTarget.value)
                     },
                   })}
                 />
+                {f.name === 'phone' && (
+                  <span id="order-phone-note" className="text-xs opacity-80">
+                    Si vous n’envoyez pas la demande, nous pourrons vous appeler une fois à ce
+                    numéro, uniquement au sujet de cette commande.
+                  </span>
+                )}
               </label>
             ))}
           </div>
+          {merchantId && (
+            <label className="order-field grid gap-1 text-sm">
+              E-mail (facultatif)
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                maxLength={254}
+                aria-describedby="order-email-note"
+              />
+              <span id="order-email-note" className="text-xs opacity-80">
+                Pour donner votre avis sur Google après la livraison. Il ne sert à rien d’autre.
+              </span>
+            </label>
+          )}
           <div className="order-total">
             <p className="flex items-baseline justify-between gap-3">
               <span className="text-sm">Total, livraison gratuite</span>

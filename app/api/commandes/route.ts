@@ -5,6 +5,7 @@ import { sendOrderEmail } from '@/lib/mail'
 import { sendOrderPush } from '@/lib/push'
 import { sendOrderWhatsApp } from '@/lib/whatsapp'
 import { sendOrder, sheetConfigured } from '@/lib/sheet'
+import { fbCookie, sendMetaPurchase } from '@/lib/meta-capi'
 import { addressPattern, limits, minimums, namePattern, phonePattern } from '@/lib/order-limits'
 
 // Limite en mémoire, par instance : 3 commandes par 10 minutes et par IP. Chaque commande déclenche un
@@ -76,6 +77,7 @@ export async function POST(req: Request) {
     if (!Array.isArray(b.items) || b.items.length < 1 || b.items.length > products.length)
       return Response.json({ error: 'Panier invalide' }, { status: 400 })
     const seen = new Set()
+    const slugs: string[] = []
     // Prix de l’offre en cours (lib/promo.ts), fixé une fois pour toute la commande.
     const now = Date.now()
     const items = b.items.map((i: { slug: string; qty: number }) => {
@@ -83,6 +85,7 @@ export async function POST(req: Request) {
       if (!p || !Number.isInteger(i.qty) || i.qty < 1 || i.qty > 10 || seen.has(i.slug))
         throw new Error('INVALID')
       seen.add(i.slug)
+      slugs.push(p.slug)
       return { produit: p.model, qty: i.qty, prix: currentPrice(p.price, now) }
     })
     const total = items.reduce(
@@ -107,14 +110,43 @@ export async function POST(req: Request) {
       // Code court (sans secret) pour savoir où ça casse en production : GS = Google Sheet.
       console.error('[commandes] Google Sheet', e)
       return Response.json(
-        { error: `Demande non enregistrée (code GS${e instanceof Error && e.name === 'TimeoutError' ? '-TIMEOUT' : ''})` },
+        {
+          error: `Demande non enregistrée (code GS${e instanceof Error && e.name === 'TimeoutError' ? '-TIMEOUT' : ''})`,
+        },
         { status: 503 },
       )
     }
     // Notification admin, e-mail (Resend) et WhatsApp client : envoyés APRÈS la réponse, en parallèle, pour ne pas faire attendre le client.
     // Un échec n'annule pas la commande déjà enregistrée.
+    // API Conversions de Meta : seulement si le visiteur a accepté la mesure dans la bannière.
+    const tracking = b.tracking && typeof b.tracking === 'object' ? b.tracking : {}
+    const page =
+      typeof tracking.page === 'string' && tracking.page.startsWith('https://zayane.ma/')
+        ? tracking.page.slice(0, 300)
+        : undefined
+    const sendMeta = () =>
+      tracking.consent === true
+        ? sendMetaPurchase({
+            ...order,
+            items: items.map((i: { qty: number; prix: number }, k: number) => ({
+              slug: slugs[k],
+              qty: i.qty,
+              prix: i.prix,
+            })),
+            ip: req.headers.get('cf-connecting-ip') ?? undefined,
+            userAgent: req.headers.get('user-agent')?.slice(0, 400) ?? undefined,
+            fbp: fbCookie(tracking.fbp),
+            fbc: fbCookie(tracking.fbc),
+            page,
+          })
+        : Promise.resolve()
     const notify = () =>
-      Promise.allSettled([sendOrderPush(order), sendOrderEmail(order), sendOrderWhatsApp(order)])
+      Promise.allSettled([
+        sendOrderPush(order),
+        sendOrderEmail(order),
+        sendOrderWhatsApp(order),
+        sendMeta(),
+      ])
     try {
       after(notify)
     } catch (e) {

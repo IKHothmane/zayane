@@ -9,6 +9,23 @@ export const pushPublicKey = () => getEnv('VAPID_PUBLIC_KEY')
  * Ne lève jamais d'erreur : la commande est déjà enregistrée.
  */
 export async function sendOrderPush(order: { id: string; name: string; total: number }) {
+  await sendPush({
+    title: 'Nouvelle commande',
+    body: `${order.name} — ${order.total.toLocaleString('fr-FR')} DH (${order.id})`,
+    tag: order.id,
+  })
+}
+
+/** Notification « commande non terminée » : un visiteur a saisi son téléphone sans envoyer la demande. */
+export async function sendAbandonPush(abandon: { phone: string; produits: string }) {
+  await sendPush({
+    title: 'Commande non terminée',
+    body: `${abandon.phone} — ${abandon.produits || 'aucun sac choisi'}. À rappeler.`,
+    tag: `abandon-${abandon.phone}`,
+  })
+}
+
+async function sendPush(message: { title: string; body: string; tag: string }) {
   const publicKey = pushPublicKey()
   const privateKey = getEnv('VAPID_PRIVATE_KEY')
   if (!publicKey || !privateKey) return
@@ -18,21 +35,21 @@ export async function sendOrderPush(order: { id: string; name: string; total: nu
       publicKey,
       privateKey,
     }
-    const payload = JSON.stringify({
-      title: 'Nouvelle commande',
-      body: `${order.name} — ${order.total.toLocaleString('fr-FR')} DH (${order.id})`,
-      tag: order.id,
-    })
+    const payload = JSON.stringify(message)
     const subscriptions = await listSubscriptions()
     await Promise.all(
       subscriptions.map(async (subscription) => {
         try {
           // web-push chiffre et signe ; l'envoi passe par fetch (compatible Node et Cloudflare Workers).
-          const { endpoint, headers, body } = webpush.generateRequestDetails(subscription, payload, {
-            vapidDetails,
-            urgency: 'high',
-            TTL: 86400,
-          })
+          const { endpoint, headers, body } = webpush.generateRequestDetails(
+            subscription,
+            payload,
+            {
+              vapidDetails,
+              urgency: 'high',
+              TTL: 86400,
+            },
+          )
           delete (headers as Record<string, unknown>)['Content-Length'] // calculé par fetch
           const r = await fetch(endpoint, {
             method: 'POST',

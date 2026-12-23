@@ -35,6 +35,105 @@ const STATUT_COL = 3
 // Onglet des appareils abonnés aux notifications de /zayane : une ligne par appareil (adresse, abonnement).
 const SHEET_SUBS = 'Notifications'
 
+// Onglet des commandes non terminées : téléphone saisi dans le formulaire du site, demande jamais envoyée.
+// Le numéro sert seulement à rappeler la personne au sujet de cette commande ; les lignes de plus de 30 jours sont supprimées.
+const SHEET_ABANDONS = 'Commandes non terminées'
+const ABANDON_HEADERS = ['Date', 'Téléphone', 'Sacs choisis', 'Suivi']
+const ABANDON_JOURS = 30
+
+function abandonsSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet()
+  let sh = ss.getSheetByName(SHEET_ABANDONS)
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_ABANDONS)
+    sh.getRange(1, 1, 1, ABANDON_HEADERS.length)
+      .setValues([ABANDON_HEADERS])
+      .setFontWeight('bold')
+      .setBackground('#4B2918')
+      .setFontColor('#FFFFFF')
+    sh.setFrozenRows(1)
+    sh.setColumnWidths(1, ABANDON_HEADERS.length, 160)
+    sh.setColumnWidth(3, 320)
+  }
+  return sh
+}
+
+/** 9 derniers chiffres : 0612345678 et +212612345678 donnent le même numéro. */
+function memeNumero_(a, b) {
+  const x = String(a).replace(/\D/g, '').slice(-9)
+  const y = String(b).replace(/\D/g, '').slice(-9)
+  return x.length === 9 && x === y
+}
+
+/** Supprime les lignes de plus de 30 jours. */
+function supprimerAnciens_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_ABANDONS)
+  if (!sh || sh.getLastRow() < 2) return
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues()
+  const limite = Date.now() - ABANDON_JOURS * 86400000
+  for (let k = rows.length - 1; k >= 0; k--) {
+    const date = rows[k][0] instanceof Date ? rows[k][0].getTime() : 0
+    if (date && date < limite) sh.deleteRow(k + 2)
+  }
+}
+
+/** Appelée chaque jour par le déclencheur, même sans nouvel abandon. */
+function purgerAbandons() {
+  const lock = LockService.getScriptLock()
+  lock.waitLock(10000)
+  try {
+    supprimerAnciens_()
+  } finally {
+    lock.releaseLock()
+  }
+}
+
+/** À exécuter une fois depuis l'éditeur Apps Script : programme la suppression quotidienne. */
+function installerPurge() {
+  ScriptApp.getProjectTriggers()
+    .filter((t) => t.getHandlerFunction() === 'purgerAbandons')
+    .forEach((t) => ScriptApp.deleteTrigger(t))
+  ScriptApp.newTrigger('purgerAbandons').timeBased().everyDays(1).atHour(3).create()
+}
+
+/** Ajoute (ou met à jour, même numéro dans les dernières 24 h) une commande non terminée, puis supprime les anciennes. */
+function saveAbandon_(d) {
+  const lock = LockService.getScriptLock()
+  lock.waitLock(10000)
+  try {
+    const sh = abandonsSheet_()
+    const now = new Date(d.date)
+    supprimerAnciens_()
+    const m = sh.getLastRow() - 1
+    const recent = m > 0 ? sh.getRange(2, 1, m, 3).getValues() : []
+    for (let k = 0; k < recent.length; k++) {
+      const date = recent[k][0] instanceof Date ? recent[k][0].getTime() : 0
+      if (memeNumero_(recent[k][1], d.phone) && now.getTime() - date < 86400000) {
+        sh.getRange(k + 2, 1).setValue(now)
+        sh.getRange(k + 2, 3).setValue("'" + String(d.produits || ''))
+        return
+      }
+    }
+    sh.insertRowBefore(2)
+    sh.getRange(2, 1, 1, ABANDON_HEADERS.length).setValues([
+      [now, "'" + String(d.phone), "'" + String(d.produits || ''), 'À rappeler'],
+    ])
+    sh.getRange(2, 1).setNumberFormat('dd/MM/yyyy HH:mm')
+  } finally {
+    lock.releaseLock()
+  }
+}
+
+/** Quand une vraie commande arrive, la ligne « non terminée » du même numéro est marquée. */
+function marquerCommande_(phone) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_ABANDONS)
+  if (!sh || sh.getLastRow() < 2) return
+  const rows = sh.getRange(2, 2, sh.getLastRow() - 1, 3).getValues()
+  for (let k = 0; k < rows.length; k++)
+    if (memeNumero_(rows[k][0], phone) && rows[k][2] === 'À rappeler')
+      sh.getRange(k + 2, 4).setValue('A commandé')
+}
+
 function subsSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet()
   return ss.getSheetByName(SHEET_SUBS) || ss.insertSheet(SHEET_SUBS)
@@ -141,6 +240,10 @@ function doGet(e) {
       const notice = saved ? JSON.parse(saved) : null
       return json_({ ok: true, notice: notice && notice.expires > Date.now() ? notice : null })
     }
+    if (p.action === 'abandons') {
+      const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_ABANDONS)
+      return json_({ ok: true, abandons: sh ? Math.max(sh.getLastRow() - 1, 0) : 0 })
+    }
     if (p.action === 'subs')
       return json_({ ok: true, subscriptions: subsRows_(subsSheet_()).map((r) => JSON.parse(r[1])) })
     if (p.action !== 'list') return json_({ ok: true })
@@ -188,6 +291,10 @@ function doPost(e) {
       }
       return json_({ ok: true, notice: d.notice })
     }
+    if (d.action === 'abandon') {
+      saveAbandon_(d)
+      return json_({ ok: true })
+    }
     if (d.action === 'subscribe') {
       saveSubscription_(d.subscription.endpoint, d.subscription)
       return json_({ ok: true })
@@ -223,6 +330,11 @@ function doPost(e) {
       [t(date), t(d.id), 'Nouvelle', t(d.name), t(d.phone), t(d.address), produits, qte, d.total],
     ])
     PropertiesService.getScriptProperties().setProperty('aFormater', '1')
+    try {
+      marquerCommande_(d.phone)
+    } catch (err) {
+      // Ne bloque jamais l'enregistrement de la commande.
+    }
     return json_({ ok: true })
   } catch (err) {
     return json_({ ok: false, error: String(err) })

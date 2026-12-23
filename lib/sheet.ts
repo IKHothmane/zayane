@@ -100,3 +100,24 @@ export async function writeSiteNotice(notice: import('./site-notice').Notice | n
   const response = await call({ action: 'siteNotice', secret: secret(), notice })
   if (!('notice' in response)) throw Error('Script incompatible')
 }
+
+/** Commande non terminée : téléphone saisi dans le formulaire, demande jamais envoyée. */
+export type Abandon = { phone: string; produits: string; date: string }
+
+/** Le script Google gère-t-il les commandes non terminées ? (une ancienne version créerait une fausse commande) */
+async function abandonSupported() {
+  const r = await fetch(`${url()}?action=abandons&secret=${encodeURIComponent(secret())}`, {
+    signal: AbortSignal.timeout(8000),
+    cache: 'no-store',
+  })
+  const j = (await r.json()) as { ok: boolean; abandons?: unknown }
+  return r.ok && j.ok && 'abandons' in j
+}
+
+/** Ajoute la ligne dans l'onglet « Commandes non terminées » du Sheet. */
+export async function sendAbandon(abandon: Abandon) {
+  if (!sheetConfigured() || !secret()) throw new Error('Configuration absente')
+  if (!(await abandonSupported()))
+    throw new Error('script Google à mettre à jour (commandes non terminées)')
+  await call({ action: 'abandon', secret: secret(), ...abandon })
+}
