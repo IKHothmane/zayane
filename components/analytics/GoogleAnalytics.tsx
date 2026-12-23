@@ -1,7 +1,6 @@
 'use client'
 import Script from 'next/script'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
 import MetaPixel from './MetaPixel'
 import Clarity from './Clarity'
@@ -23,9 +22,6 @@ const read = () => {
 export default function GoogleAnalytics() {
   // Côté serveur : « pending », pour ne jamais afficher la bannière avant de lire le choix enregistré.
   const choice = useSyncExternalStore(subscribe, read, () => 'pending')
-
-  // Pas de bannière sur les fiches produits : rien ne doit gêner la commande.
-  const product = usePathname().startsWith('/collection/')
 
   if (!gaId && !metaPixelId && !clarityId) return null
 
@@ -56,7 +52,7 @@ export default function GoogleAnalytics() {
       )}
       <MetaPixel granted={choice === 'granted'} />
       <Clarity granted={choice === 'granted'} />
-      {choice === null && !product && (
+      {choice === null && (
         <div
           role="dialog"
           data-cookie-consent=""
