@@ -217,6 +217,7 @@ export const articles: Article[] = [
     image: 'packaging.webp',
     alt: 'Sac de voyage en cuir cognac dans un coffret noir à ruban doré',
     date: '2026-12-16',
+    updated: '2026-12-23',
     related: [
       'choisir-son-sac-de-voyage',
       'sac-cabine-cuir-dimensions',
@@ -260,12 +261,12 @@ export const articles: Article[] = [
         heading: 'Quel budget prévoir ?',
         blocks: [
           {
-            p: `Nos sacs de voyage en cuir véritable coûtent ${priceRange}. La livraison est gratuite partout au Maroc.`,
+            p: `Les prix habituels de nos sacs de voyage en cuir véritable vont ${priceRange}. Consultez chaque fiche pour connaître le prix du jour et les offres éventuelles. La livraison est gratuite partout au Maroc.`,
           },
           {
             table: {
               caption: 'Prix des sacs ZAYANE',
-              head: ['Sac', 'Matière', 'Prix'],
+              head: ['Sac', 'Matière', 'Prix habituel'],
               rows: products.map((p) => [p.model, p.material, formatPrice(p.price)]),
             },
           },
@@ -293,13 +294,13 @@ export const articles: Article[] = [
   },
   {
     slug: 'choisir-son-sac-de-voyage',
-    title: 'Quel sac de voyage en cuir choisir ? Le guide pour bien acheter',
+    title: 'Choisir un sac de voyage en cuir au Maroc : guide d’achat',
     excerpt:
       'Durée du voyage, type de cuir, finitions et budget : les critères pour choisir un sac de voyage en cuir qui vous accompagnera longtemps.',
     image: 'blog-choisir-sac.webp',
     alt: 'Sac de voyage en cuir cognac sur un muret à Marrakech',
     date: '2026-12-10',
-    updated: '2026-12-19',
+    updated: '2026-12-23',
     related: [
       'sac-cabine-cuir-dimensions',
       'idee-cadeau-homme-maroc',
@@ -350,7 +351,7 @@ export const articles: Article[] = [
         ],
       },
       {
-        heading: 'Quel style pour quel usage ?',
+        heading: 'Quel sac de voyage en cuir choisir pour un homme ou un week-end ?',
         blocks: [
           {
             p: `Pour le travail, une ligne sobre en cuir uni passe partout : ${link(vintage)} ou ${link(cognac)}. Pour un sac qui raconte le Maroc, le ${link(heritage)} et le ${link(atlas)} associent le cuir à un tissage traditionnel. Vous cherchez un sac à offrir ? Lisez nos [idées de cadeau pour homme](/journal/idee-cadeau-homme-maroc).`,
@@ -358,8 +359,14 @@ export const articles: Article[] = [
           {
             table: {
               caption: 'Les sacs ZAYANE en un coup d’œil',
-              head: ['Sac', 'Matière', 'Idéal pour', 'Prix'],
-              rows: products.map((p) => [p.model, p.material, p.usage, formatPrice(p.price)]),
+              head: ['Sac', 'Matière', 'Dimensions', 'Idéal pour', 'Prix habituel'],
+              rows: products.map((p) => [
+                p.model,
+                p.material,
+                p.size?.dimensions ?? 'À confirmer',
+                p.usage,
+                formatPrice(p.price),
+              ]),
             },
           },
         ],
@@ -368,7 +375,7 @@ export const articles: Article[] = [
         heading: 'Quel budget pour un sac de voyage en cuir au Maroc ?',
         blocks: [
           {
-            p: `Chez ZAYANE, nos sacs coûtent ${priceRange}, avec la livraison gratuite partout au Maroc et le paiement à la livraison. Vous vérifiez le sac devant le livreur avant de payer. Pour le garder beau, suivez nos conseils d’[entretien du cuir](/journal/entretenir-son-sac-en-cuir).`,
+            p: `Chez ZAYANE, les prix habituels vont ${priceRange}, avec la livraison gratuite partout au Maroc et le paiement à la livraison. Consultez la fiche du modèle pour le prix actuel. Vous vérifiez le sac devant le livreur avant de payer. Pour le garder beau, suivez nos conseils d’[entretien du cuir](/journal/entretenir-son-sac-en-cuir).`,
           },
         ],
       },

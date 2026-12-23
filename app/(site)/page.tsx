@@ -25,6 +25,7 @@ export default function Home() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'WebSite',
+          '@id': site + '/#website',
           name: brand,
           alternateName: ['Zayane', 'ZAYANE Cuir', 'Zayane Maroc'],
           url: site,

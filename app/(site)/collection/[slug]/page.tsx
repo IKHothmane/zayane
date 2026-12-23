@@ -6,9 +6,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import JsonLd from '@/components/JsonLd'
-import { formatPrice, products, type Product } from '@/lib/catalogue'
+import { products, type Product } from '@/lib/catalogue'
 import PromoPrice from '@/components/ui/PromoPrice'
-import { discounted, isPromoActive, promo } from '@/lib/promo'
 import { business } from '@/lib/config'
 import { photoPath, productOffer, productPath } from '@/lib/merchant'
 import { breadcrumb, pageMetadata, site } from '@/lib/seo'
@@ -33,11 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) return { title: 'Produit introuvable', robots: { index: false } }
 
   const title = product.seoTitle
-  // Texte figé au build : redéployer après la fin de l’offre pour retirer la mention de l’offre.
-  const price = isPromoActive()
-    ? `${formatPrice(discounted(product.price))} au lieu de ${formatPrice(product.price)} ${promo.until}`
-    : formatPrice(product.price)
-  const description = `${product.seoDescription} ${price}, livraison gratuite au Maroc.`
+  // Une description intemporelle évite d'afficher une promotion expirée dans Google.
+  // Le prix réel reste dans la fiche, son Offer et le flux Merchant dynamique.
+  const description = `${product.seoDescription} Livraison gratuite au Maroc, paiement à la livraison.`
   const metadata = pageMetadata(title, description, productPath(slug))
   const photo = photoPath(product.photo)
   return {
@@ -69,6 +66,7 @@ export default async function Page({ params }: Props) {
           data={{
             '@context': 'https://schema.org',
             '@type': 'Product',
+            '@id': url + '#product',
             name: `${product.model} – ${product.seoTitle}`,
             description: product.detail,
             brand: { '@type': 'Brand', name: 'ZAYANE' },

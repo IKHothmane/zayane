@@ -8,7 +8,7 @@ export const homeTitle = 'Sac de voyage en cuir au Maroc'
 /** Titre complet de l'accueil : la marque y figure (le modèle « %s | ZAYANE » ne s'applique pas à la page racine). */
 export const homeFullTitle = 'ZAYANE | Sacs de voyage en cuir au Maroc'
 export const description =
-  'Sacs de voyage en cuir véritable au Maroc : Vintage, Heritage, Atlas et Cognac. Dès 880 DH, livraison gratuite et paiement à la livraison.'
+  'Boutique officielle ZAYANE Maroc : sacs de voyage en cuir véritable, Vintage, Heritage, Atlas et Cognac. Livraison gratuite au Maroc, paiement à la livraison.'
 
 export const shareImage = {
   url: '/images/home/og-home.webp',

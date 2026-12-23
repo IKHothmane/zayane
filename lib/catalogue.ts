@@ -15,7 +15,7 @@ export type Product = {
   usage: string
   model: string
   seoTitle: string
-  /** Début de la description Google (le prix et la livraison sont ajoutés automatiquement) */
+  /** Début de la description Google (livraison et paiement sont ajoutés automatiquement) */
   seoDescription: string
   material: string
   gallery: { file: string; alt: string }[]

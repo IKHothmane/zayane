@@ -6,9 +6,6 @@ import { business } from '@/lib/config'
 import { productPath, returnPath } from '@/lib/merchant'
 import { image } from '@/lib/images'
 
-// Date du dernier build : change à chaque mise en ligne.
-const built = new Date()
-
 /** URLs absolues des images présentes au build (sitemap d’images pour Google Images). */
 const urls = (files: string[]) =>
   files
@@ -26,10 +23,10 @@ const images: Record<string, string[]> = {
   ...Object.fromEntries(articles.map((a) => [`/journal/${a.slug}`, urls([a.image])])),
 }
 
-/** Articles : date de mise à jour de l’article ; autres pages : date du build. */
+/** Seules les dates de modification réelle et connue sont indiquées. */
 function lastModified(path: string) {
   const article = articles.find((a) => `/journal/${a.slug}` === path)
-  return article ? new Date(article.updated ?? article.date) : built
+  return article ? new Date(article.updated ?? article.date) : undefined
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -2,7 +2,6 @@ import Image, { getImageProps } from 'next/image'
 import { preload } from 'react-dom'
 import JsonLd from '@/components/JsonLd'
 import { products } from '@/lib/catalogue'
-import { currentPrice } from '@/lib/promo'
 import { image } from '@/lib/images'
 import { site } from '@/lib/seo'
 import ZayaneProductSelector, { type HeroProduct } from './zayane-product-selector'
@@ -108,22 +107,8 @@ export default function ZayaneHero() {
           itemListElement: products.map((p, i) => ({
             '@type': 'ListItem',
             position: i + 1,
-            item: {
-              '@type': 'Product',
-              name: p.name,
-              description: p.description,
-              color: p.color,
-              sku: p.slug,
-              brand: { '@type': 'Brand', name: 'ZAYANE' },
-              image: items[i].image ? site + items[i].image : undefined,
-              url: `${site}/collection/${p.slug}`,
-              offers: {
-                '@type': 'Offer',
-                price: currentPrice(p.price),
-                priceCurrency: 'MAD',
-                url: `${site}/collection/${p.slug}`,
-              },
-            },
+            name: p.model,
+            url: `${site}/collection/${p.slug}`,
           })),
         }}
       />

@@ -128,9 +128,7 @@ export function productOffer(product: Product) {
     availabilityStarts: commerce?.availabilityDate,
     itemCondition: commerce ? schema + condition[commerce.condition][0] : undefined,
     seller: { '@id': organizationId },
-    hasMerchantReturnPolicy: business.returns
-      ? { '@id': site + returnPath + '#policy' }
-      : undefined,
+    hasMerchantReturnPolicy: returnPolicy(),
     // Sans délais détaillés confirmés, on annonce quand même le tarif et le pays.
     shippingDetails: rates.length
       ? rates.map((rate) => ({
